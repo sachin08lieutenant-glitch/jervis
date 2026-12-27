@@ -200,4 +200,738 @@
 
     .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: grid; place-items: center; z-index: 60; padding: 16px; }
     .modal-box { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 16px; max-width: 440px; width: 100%; padding: 20px; }
-    .modal-box input { width: 100%; padding: 10px; margin: 6px 0 12px; border: 1px solid var(--border);
+    .modal-box input { width: 100%; padding: 10px; margin: 6px 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--soft); color: var(--text); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand-wrap">
+      <button class="home-icon-btn active" id="homeBtn" title="Home" aria-label="Home" onclick="showView('home')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
+        </svg>
+      </button>
+      <div>
+        <div class="brand-title">Sachin's Personal Space</div>
+        <div class="brand-sub">● Study Hub • Live</div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button class="pill-btn" id="tabBuild" onclick="showView('build')">+ Mock Studio</button>
+      <button class="pill-btn" id="tabHistory" onclick="showView('history')">My Tests (<span id="histCount">0</span>)</button>
+      <button class="icon-circle" id="nightBtn" title="Night Mode" onclick="toggleNight()">🌙</button>
+      <button class="pill-btn" onclick="openSettings()">⚙ API</button>
+    </div>
+  </header>
+
+  <main class="container" id="viewHome">
+    <div class="home-grid">
+      <div class="timer-card">
+        <div>
+          <div style="font-size:12px; opacity:0.85; font-weight:700; letter-spacing:0.04em;">STUDY TIMER</div>
+          <div class="timer-big" id="studyTimerDisplay">00:00:00</div>
+          <div style="font-size:13px; opacity:0.92;">Aaj ka logged time: <b id="todayStudyMin">0 min</b></div>
+        </div>
+        <div class="timer-btns" style="margin-top:18px;">
+          <button class="t-btn solid" id="studyStartBtn" onclick="toggleStudyTimer()">Start</button>
+          <button class="t-btn" onclick="logAndResetStudy()">Save & Reset</button>
+        </div>
+      </div>
+
+      <div class="chat-card">
+        <div class="step-head" style="margin-bottom:8px;">
+          <div class="step-title" style="font-size:16px;">✦ Personal Assistant</div>
+          <button class="pill-btn" onclick="clearChat()">Clear</button>
+        </div>
+        <div class="chat-log" id="chatLog"></div>
+        <form class="chat-form" onsubmit="sendChat(event)">
+          <input class="chat-input" id="chatInput" placeholder="Padhai, polity, shorthand, CET/SSC strategy poochho..." required />
+          <button class="pill-btn active" type="submit">Send</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <main class="container hidden" id="viewBuild">
+    <div class="section-card">
+      <div class="step-head">
+        <div class="step-title"><span class="step-num">1</span> Pick a test type</div>
+        <span class="muted">6 modes</span>
+      </div>
+      <div class="grid-3" id="testTypeGrid"></div>
+    </div>
+
+    <div class="section-card" id="sectionBox">
+      <div class="step-head">
+        <div class="step-title"><span class="step-num">2</span> Pick a subject / section</div>
+        <span class="muted">SSC + Hindi</span>
+      </div>
+      <div class="grid-3" id="subjectGrid"></div>
+    </div>
+
+    <div class="builder-card">
+      <div class="builder-head">
+        <div>
+          <div style="font-size:12px; opacity:0.9;" id="cfgSubHead">SSC / Competitive • Full Mock</div>
+          <div style="font-size:24px; font-weight:800; margin:4px 0;" id="cfgTitle">Full Mock</div>
+          <div style="font-size:13.5px; opacity:0.95;" id="cfgSummary">100 Q • 60 min • Mixed • 200 marks</div>
+        </div>
+        <div style="font-size:12px; background:rgba(255,255,255,0.2); padding:6px 12px; border-radius:999px;" id="todayCount">0 tests today</div>
+      </div>
+      <div class="builder-body">
+        <div id="modeSpecialBox" class="trend-box hidden"></div>
+
+        <div class="muted">+2 for right • −0.50 for wrong • pace: <b id="paceLabel">36 s a question</b></div>
+
+        <div style="margin-top:14px; font-weight:700; font-size:13.5px;">Questions</div>
+        <div class="chip-row" id="qChips"></div>
+
+        <div id="fullMockSplitBox" class="hidden">
+          <div style="font-weight:700; font-size:13.5px; margin-bottom:8px;">4-Section Equal Split (Reasoning • GK • Maths • English)</div>
+          <div class="split-grid" id="splitGrid"></div>
+        </div>
+
+        <div style="font-weight:700; font-size:13.5px;">Level</div>
+        <div class="chip-row" id="lvlChips"></div>
+
+        <div style="font-weight:700; font-size:13.5px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span>Time</span>
+          <div class="mode-switch">
+            <button id="modeTotalBtn" class="active" onclick="setTimeMode('total')">Total</button>
+            <button id="modePerQBtn" onclick="setTimeMode('perq')">Per question</button>
+          </div>
+        </div>
+        <div class="chip-row" id="timeChips"></div>
+
+        <button class="primary-btn" id="genBtn" onclick="generateTest()">✦ Generate</button>
+      </div>
+    </div>
+
+    <div class="builder-card hidden" id="readyCard" style="margin-top:20px;">
+      <div class="builder-head">
+        <div>
+          <div style="font-size:21px; font-weight:800;" id="rTitle">Full Mock</div>
+          <div style="font-size:13px; opacity:0.92;" id="rSub">4 Sections • Mixed</div>
+        </div>
+        <div class="summary-stats">
+          <div class="stat-pill"><b id="rQ">100</b>Questions</div>
+          <div class="stat-pill"><b id="rT">60</b>Minutes</div>
+          <div class="stat-pill"><b id="rM">200</b>Marks</div>
+          <div class="stat-pill"><b>-0.50</b>Negative</div>
+        </div>
+      </div>
+      <div class="builder-body">
+        <div id="rSectionsNote" class="muted" style="margin-bottom:8px; font-weight:600;"></div>
+        <div class="diff-bar">
+          <div style="background:#06b6d4; width:20%;"></div>
+          <div style="background:#6d4aff; width:45%;"></div>
+          <div style="background:#1e1b4b; width:35%;"></div>
+        </div>
+        <ol class="plan-list">
+          <li>Pace: <b id="rPace">36 s</b> per question (SSC benchmark: 100 Q in 60 min = 15 min/section).</li>
+          <li>Switch across Part A–D tabs anytime; section-wise report tracks speed & weak topics.</li>
+          <li>Solutions & teacher notes open immediately after submit.</li>
+        </ol>
+        <div style="display:flex; gap:10px; margin-top:16px;">
+          <button class="primary-btn" onclick="startExam()">▶ Start</button>
+          <button class="secondary-btn" onclick="document.getElementById('readyCard').classList.add('hidden')">Discard</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <main class="container hidden" id="viewHistory">
+    <div class="section-card">
+      <div class="step-head">
+        <div class="step-title">📊 My Tests (Date-wise Reports)</div>
+        <button class="pill-btn" onclick="clearHistory()">Clear All</button>
+      </div>
+      <div id="historyList"></div>
+    </div>
+  </main>
+
+  <main class="container hidden" id="viewReport">
+    <div class="section-card" id="reportContainer"></div>
+  </main>
+
+  <div class="exam-shell hidden" id="examShell">
+    <div class="exam-top">
+      <div style="display:flex; gap:6px;">
+        <button class="pill-btn" onclick="zoomText(1)">Zoom (+)</button>
+        <button class="pill-btn" onclick="zoomText(-1)">Zoom (-)</button>
+      </div>
+      <div class="exam-title">
+        <b id="eHeaderTitle">AI Full Mock</b>
+        <div id="eHeaderSub">Sachin's Personal Space</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div style="text-align:right;">
+          <div style="font-size:10px; color:var(--muted);">Time Left</div>
+          <div class="timer-box" id="timerDisplay">60:00</div>
+        </div>
+        <button class="pill-btn" id="pauseBtn" onclick="togglePause()">Pause</button>
+        <button class="pill-btn" onclick="toggleFullScreen()">Full Screen</button>
+      </div>
+    </div>
+
+    <div class="exam-subbar">
+      <div class="part-tabs" id="partTabs"></div>
+      <div style="display:flex; gap:8px;">
+        <button class="pill-btn" style="background:var(--primary); color:#fff; border:none;" onclick="markAndNext()">Mark For Review</button>
+        <button class="pill-btn" style="background:#2e2ab8; color:#fff; border:none;" onclick="saveAndNext()">Save & Next</button>
+      </div>
+      <button class="pill-btn" style="border-color:var(--green); color:var(--green); background:transparent;" onclick="submitExam()">Submit Test</button>
+    </div>
+
+    <div class="exam-main">
+      <div class="q-area">
+        <div class="q-head">
+          <b id="qNumLabel">Question No. 1</b>
+          <div class="q-meta">
+            <span class="sec-chip" id="qSecBadge">Reasoning</span>
+            <span>⏱ <b id="qTimerLabel">00:00</b></span>
+            <span class="mark-badge">+2 / -0.5</span>
+            <select id="langToggle" onchange="renderCurrentQuestion()" style="border:1px solid var(--border); border-radius:6px; padding:3px 6px; background:var(--card); color:var(--text);">
+              <option value="en">EN</option>
+              <option value="hi">HI</option>
+            </select>
+          </div>
+        </div>
+        <div class="q-text" id="qText"></div>
+        <div id="qOptions"></div>
+      </div>
+
+      <aside class="palette-panel">
+        <div style="font-weight:700; font-size:14px; text-align:center;">Question Palette</div>
+        <div class="palette-grid" id="paletteGrid"></div>
+        <div style="background:var(--card); border:1px solid var(--border); padding:10px; border-radius:10px;">
+          <div style="font-weight:700; text-align:center; margin-bottom:6px; font-size:13px;">Analysis</div>
+          <div class="analysis-row"><span>Answered</span><span class="cnt-pill" style="background:var(--green);" id="cntAns">0</span></div>
+          <div class="analysis-row"><span>Not Answered</span><span class="cnt-pill" style="background:var(--blue);" id="cntNot">0</span></div>
+          <div class="analysis-row"><span>Marked</span><span class="cnt-pill" style="background:var(--red);" id="cntMark">0</span></div>
+          <div class="analysis-row"><span>Marked & Answered</span><span class="cnt-pill" style="background:var(--amber);" id="cntMarkAns">0</span></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="modal-bg hidden" id="settingsModal">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">⚙ API Setup</h3>
+      <label class="muted">Gemini API Key (Chatbot + Live AI Questions)</label>
+      <input id="apiKeyInput" type="password" placeholder="AIza..." />
+      <label class="muted">Name</label>
+      <input id="userNameInput" type="text" placeholder="Sachin" />
+      <div style="display:flex; gap:8px;">
+        <button class="primary-btn" onclick="saveSettings()">Save</button>
+        <button class="secondary-btn" onclick="document.getElementById('settingsModal').classList.add('hidden')">Close</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const TEST_TYPES = [
+    { id: "full", name: "Full Mock", desc: "4 sections • SSC pattern", meta: "100 Q • 60 min", bg: "#eef2ff", color: "#4338ca", ico: "FM", defQ: 100, defT: 60 },
+    { id: "sectional", name: "Sectional", desc: "One full section", meta: "25 Q • 15 min each", bg: "#ecfeff", color: "#0f766e", ico: "SC", defQ: 25, defT: 15 },
+    { id: "chapter", name: "Chapter Test", desc: "One or more chapters", meta: "10 Q a chapter", bg: "#fdf4ff", color: "#a21caf", ico: "CT", defQ: 10, defT: 8 },
+    { id: "pyp", name: "Previous Year Papers", desc: "Year-wise paper archive", meta: "2021–2025 shifts", bg: "#ecfdf5", color: "#047857", ico: "PY", defQ: 20, defT: 15 },
+    { id: "weak", name: "Weak Chapters", desc: "Leak-Patcher from past tests", meta: "Auto-radar", bg: "#fef2f2", color: "#dc2626", ico: "WK", defQ: 12, defT: 10 },
+    { id: "analyse", name: "Analyse Last 5 Years PYP", desc: "Trend audit + practice", meta: "Frequency & shift", bg: "#fffbeb", color: "#d97706", ico: "5Y", defQ: 25, defT: 15 },
+  ];
+
+  const SUBJECTS = [
+    { id: "Reasoning", code: "GI", name: "General Intelligence & Reasoning", meta: "25 Q • 15 min", color: "#5b3df5" },
+    { id: "General Awareness", code: "GA", name: "General Awareness", meta: "25 Q • 15 min", color: "#0d9488" },
+    { id: "Maths", code: "QA", name: "Quantitative Aptitude (Maths)", meta: "25 Q • 15 min", color: "#ea580c" },
+    { id: "English", code: "EC", name: "English Comprehension", meta: "25 Q • 15 min", color: "#dc2626" },
+    { id: "Hindi", code: "HI", name: "Hindi (हिन्दी व्याकरण)", meta: "25 Q • 15 min", color: "#2563eb" },
+  ];
+
+  const TOPIC_TO_SECTION = {
+    "Series": "Reasoning", "Syllogism": "Reasoning", "Coding-Decoding": "Reasoning",
+    "Polity": "General Awareness", "Static GK": "General Awareness",
+    "Algebra": "Maths", "CI": "Maths", "Ratio": "Maths", "Percentage": "Maths",
+    "Vocab": "English", "Voice": "English", "Grammar": "English",
+    "मुहावरे": "Hindi", "Hindi Grammar": "Hindi"
+  };
+
+  const PYP_YEARS = [2025, 2024, 2023, 2022, 2021];
+  const FULL_MOCK_SECTIONS = ["Reasoning", "General Awareness", "Maths", "English"];
+  const LEVELS = ["Mixed", "Easy", "Medium", "Hard"];
+  const FULL_Q_PRESETS = [40, 60, 80, 100, 120];
+  const OTHER_Q_PRESETS = [5, 10, 12, 20, 25];
+  const FULL_TIME_PRESETS = [30, 45, 60, 90, 120];
+  const OTHER_TIME_PRESETS = [8, 10, 15, 25, 30];
+
+  const state = JSON.parse(localStorage.getItem("sachin_space_v1") || JSON.stringify({
+    apiKey: "", userName: "Sachin", night: false,
+    history: [], studyLog: {},
+    chat: [{ role: "bot", text: "Ready. Yahan study timer chalao ya polity, reasoning, PYP trend, shorthand, aur test strategy poochho." }]
+  }));
+
+  let cfg = {
+    testType: "full", subject: "General Awareness", pypYear: 2025,
+    weakScope: "all", selectedWeakTopics: [],
+    qCount: 100, level: "Mixed", timeMin: 60, timeMode: "total"
+  };
+  let studySec = 0, studyInterval = null;
+  let activeQuestions = [], answers = {}, statuses = {}, qTimeSpent = {};
+  let currentIdx = 0, totalSecLeft = 0, mainTimer = null, qTimer = null, paused = false, fontSize = 16;
+
+  function saveState() {
+    localStorage.setItem("sachin_space_v1", JSON.stringify(state));
+    document.getElementById("histCount").textContent = state.history.length;
+    const today = new Date().toISOString().slice(0,10);
+    const tc = state.history.filter(h => h.date.slice(0,10) === today).length;
+    const el = document.getElementById("todayCount");
+    if (el) el.textContent = `${tc} tests today`;
+    const mins = Math.round((state.studyLog[today] || 0) / 60);
+    document.getElementById("todayStudyMin").textContent = `${mins} min`;
+  }
+
+  function applyNight() {
+    document.body.classList.toggle("night", !!state.night);
+    document.getElementById("nightBtn").textContent = state.night ? "☀️" : "🌙";
+  }
+  function toggleNight() { state.night = !state.night; applyNight(); saveState(); }
+
+  function toggleStudyTimer() {
+    const btn = document.getElementById("studyStartBtn");
+    if (studyInterval) {
+      clearInterval(studyInterval); studyInterval = null; btn.textContent = "Resume";
+    } else {
+      btn.textContent = "Pause";
+      studyInterval = setInterval(() => {
+        studySec++;
+        const h = String(Math.floor(studySec/3600)).padStart(2,"0");
+        const m = String(Math.floor((studySec%3600)/60)).padStart(2,"0");
+        const s = String(studySec%60).padStart(2,"0");
+        document.getElementById("studyTimerDisplay").textContent = `${h}:${m}:${s}`;
+      }, 1000);
+    }
+  }
+  function logAndResetStudy() {
+    clearInterval(studyInterval); studyInterval = null;
+    const today = new Date().toISOString().slice(0,10);
+    state.studyLog[today] = (state.studyLog[today] || 0) + studySec;
+    studySec = 0;
+    document.getElementById("studyTimerDisplay").textContent = "00:00:00";
+    document.getElementById("studyStartBtn").textContent = "Start";
+    saveState();
+  }
+
+  function renderChat() {
+    document.getElementById("chatLog").innerHTML = state.chat.map(m =>
+      `<div class="msg ${m.role}">${m.text}</div>`
+    ).join("");
+    const log = document.getElementById("chatLog");
+    log.scrollTop = log.scrollHeight;
+  }
+  function clearChat() {
+    state.chat = [{ role: "bot", text: "Chat cleared. Kya padhna ya plan karna hai?" }];
+    saveState(); renderChat();
+  }
+  async function sendChat(e) {
+    e.preventDefault();
+    const inp = document.getElementById("chatInput");
+    const text = inp.value.trim();
+    if (!text) return;
+    state.chat.push({ role: "user", text });
+    inp.value = "";
+    renderChat();
+
+    let reply = "";
+    if (state.apiKey) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+          method: "POST", headers: {"Content-Type":"application/json"},
+          body: JSON.stringify({ contents: [{ parts: [{ text: `You are Sachin's concise personal study assistant for Indian govt exams (SSC/HSSC/CET/Stenographer). Reply clearly in Hinglish/English: ${text}` }] }] })
+        });
+        const data = await res.json();
+        reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      } catch (err) {}
+    }
+    if (!reply) {
+      reply = `Focus plan for "${text}":\n1. 35 min core concept + short notes.\n2. 25 min PYQ/MCQ practice (strict timer).\n3. Error log mein galat option ka reason likho.\n(API key daalne par live Gemini replies milenge.)`;
+    }
+    state.chat.push({ role: "bot", text: reply });
+    saveState(); renderChat();
+  }
+
+  function buildWeakRadar() {
+    const map = {};
+    (state.history || []).forEach(rec => {
+      (rec.weak || []).forEach(t => {
+        if (!map[t]) map[t] = { topic: t, section: TOPIC_TO_SECTION[t] || "General Awareness", hits: 0, slowHits: 0 };
+        map[t].hits += 1;
+      });
+      (rec.solutions || []).forEach(s => {
+        if (!s.isRight && s.picked !== undefined) {
+          const t = s.topic || s.section || "General Awareness";
+          if (!map[t]) map[t] = { topic: t, section: s.section || TOPIC_TO_SECTION[t] || "General Awareness", hits: 0, slowHits: 0 };
+          map[t].hits += 1;
+          if ((s.time || 0) >= 40) map[t].slowHits += 1;
+        }
+      });
+    });
+    const list = Object.values(map).sort((a, b) => (b.hits * 2 + b.slowHits) - (a.hits * 2 + a.slowHits));
+    if (list.length) return list;
+    return [
+      { topic: "Polity", section: "General Awareness", hits: 1, slowHits: 0 },
+      { topic: "Algebra", section: "Maths", hits: 1, slowHits: 1 },
+      { topic: "Syllogism", section: "Reasoning", hits: 1, slowHits: 0 },
+      { topic: "Voice", section: "English", hits: 1, slowHits: 0 }
+    ];
+  }
+
+  function calcSectionSplit(totalQ, totalMin) {
+    let secs = [cfg.subject];
+    if (cfg.testType === "full") secs = FULL_MOCK_SECTIONS;
+    else if (cfg.testType === "weak" && cfg.weakScope === "all") {
+      const radar = buildWeakRadar();
+      secs = [...new Set(radar.map(x => x.section))];
+      if (!secs.length) secs = FULL_MOCK_SECTIONS;
+    }
+    const base = Math.floor(totalQ / secs.length);
+    const rem = totalQ % secs.length;
+    const minEach = +(totalMin / secs.length).toFixed(1);
+    return secs.map((name, i) => ({ part: String.fromCharCode(65 + i), name, q: base + (i < rem ? 1 : 0), min: minEach }));
+  }
+
+  function computeEffectiveMinutes(qCount, val, mode) {
+    return mode === "perq" ? Math.max(1, Math.round((qCount * val) / 60)) : Math.max(1, val);
+  }
+
+  function renderBuilder() {
+    document.getElementById("testTypeGrid").innerHTML = TEST_TYPES.map(t => `
+      <button class="opt-card ${cfg.testType===t.id?'selected':''}" onclick="selectTestType('${t.id}')">
+        <div class="ico-box" style="background:${t.bg}; color:${t.color};">${t.ico}</div>
+        <div><div class="opt-title">${t.name}</div><div class="opt-desc">${t.desc}</div><div class="opt-meta">${t.meta}</div></div>
+      </button>
+    `).join("");
+
+    const isFull = cfg.testType === "full";
+    const isWeak = cfg.testType === "weak";
+    const showSubj = ["sectional","chapter"].includes(cfg.testType) || (isWeak && cfg.weakScope === "subject");
+    document.getElementById("sectionBox").classList.toggle("hidden", !showSubj);
+    document.getElementById("fullMockSplitBox").classList.toggle("hidden", !isFull);
+
+    document.getElementById("subjectGrid").innerHTML = SUBJECTS.map(s => `
+      <button class="opt-card ${cfg.subject===s.id?'selected':''}" onclick="selectSubject('${s.id}')">
+        <div class="ico-box" style="background:${s.color}; color:#fff; border-radius:50%;">${s.code}</div>
+        <div><div class="opt-title">${s.name}</div><div class="opt-desc">${s.meta}</div></div>
+      </button>
+    `).join("");
+
+    const special = document.getElementById("modeSpecialBox");
+    if (cfg.testType === "pyp") {
+      special.className = "trend-box";
+      special.classList.remove("hidden");
+      special.innerHTML = `<b>PYP Shift Year:</b> ` + PYP_YEARS.map(y => `<button class="chip ${cfg.pypYear===y?'selected':''}" style="padding:5px 12px;" onclick="setPypYear(${y})">${y}</button>`).join(" ");
+    } else if (cfg.testType === "analyse") {
+      special.className = "trend-box";
+      special.classList.remove("hidden");
+      special.innerHTML = `<b>Last 5 Years (2021–2025) Trend Brief:</b><br/>• <b>GK:</b> Polity Articles, Census, Static Awards high weightage.<br/>• <b>Quant:</b> Arithmetic + DI ~65%, Algebra/Trig ~35%.<br/>• <b>Reasoning:</b> Coding-decoding & series speed-heavy.<br/>• <b>English:</b> Cloze test, idioms & active-passive dominant.`;
+    } else if (isWeak) {
+      const radar = buildWeakRadar();
+      const filtered = cfg.weakScope === "subject" ? radar.filter(x => x.section === cfg.subject) : radar;
+      const activeList = filtered.length ? filtered : radar;
+      cfg.selectedWeakTopics = activeList.slice(0, 6).map(x => x.topic);
+      special.className = "weak-panel";
+      special.classList.remove("hidden");
+      special.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <b>🎯 Leak-Patcher Radar (From Past Tests)</b>
+          <span class="muted">${state.history.length} tests scanned</span>
+        </div>
+        <div class="rescue-toggle" style="margin-top:8px;">
+          <button class="chip ${cfg.weakScope==='all'?'selected':''}" onclick="setWeakScope('all')">All Subjects Combined Rescue</button>
+          <button class="chip ${cfg.weakScope==='subject'?'selected':''}" onclick="setWeakScope('subject')">Subject-Wise Weak Drill</button>
+        </div>
+        <div class="weak-pills">
+          ${activeList.map(w => `<span class="weak-pill">${w.topic} • ${w.section} (${w.hits}x)</span>`).join("")}
+        </div>
+        <div class="muted">High-leak topics prioritized automatically.</div>
+      `;
+    } else {
+      special.classList.add("hidden");
+    }
+
+    const qPresets = isFull ? FULL_Q_PRESETS : OTHER_Q_PRESETS;
+    document.getElementById("qChips").innerHTML =
+      qPresets.map(n => `<button class="chip ${cfg.qCount===n?'selected':''}" onclick="setQ(${n})">${n}</button>`).join("") +
+      `<input class="inline-input" type="number" min="4" max="200" placeholder="Custom" onchange="setQ(Number(this.value)||cfg.qCount)" />`;
+
+    document.getElementById("lvlChips").innerHTML = LEVELS.map(l => `<button class="chip ${cfg.level===l?'selected':''}" onclick="setLvl('${l}')">${l}</button>`).join("");
+    document.getElementById("modeTotalBtn").classList.toggle("active", cfg.timeMode === "total");
+    document.getElementById("modePerQBtn").classList.toggle("active", cfg.timeMode === "perq");
+
+    const tPresets = cfg.timeMode === "perq" ? [25, 36, 45, 60] : (isFull ? FULL_TIME_PRESETS : OTHER_TIME_PRESETS);
+    const unit = cfg.timeMode === "perq" ? "sec/Q" : "min";
+    document.getElementById("timeChips").innerHTML =
+      tPresets.map(m => `<button class="chip ${cfg.timeMin===m?'selected':''}" onclick="setTime(${m})">${m}</button>`).join("") +
+      `<input class="inline-input" type="number" min="1" max="240" placeholder="Custom" onchange="setTime(Number(this.value)||cfg.timeMin)" /> ${unit}`;
+
+    const effMin = computeEffectiveMinutes(cfg.qCount, cfg.timeMin, cfg.timeMode);
+    const paceSec = Math.round((effMin * 60) / cfg.qCount);
+    const tName = TEST_TYPES.find(t=>t.id===cfg.testType).name;
+    document.getElementById("cfgSubHead").textContent = `SSC / Competitive • ${tName}${cfg.testType==='pyp'?' ('+cfg.pypYear+')':''}`;
+    document.getElementById("cfgTitle").textContent = showSubj ? cfg.subject : tName;
+    document.getElementById("cfgSummary").textContent = `${cfg.qCount} Q • ${effMin} min • ${cfg.level} • ${cfg.qCount*2} marks`;
+    document.getElementById("paceLabel").textContent = `${paceSec} s a question`;
+
+    if (isFull) {
+      const splits = calcSectionSplit(cfg.qCount, effMin);
+      document.getElementById("splitGrid").innerHTML = splits.map(s => `<div class="split-box"><b>Part ${s.part}: ${s.name}</b><span>${s.q} Q • ~${s.min} min</span></div>`).join("");
+    }
+  }
+
+  function selectTestType(id) { cfg.testType = id; const t = TEST_TYPES.find(x=>x.id===id); cfg.qCount = t.defQ; cfg.timeMode = "total"; cfg.timeMin = t.defT; renderBuilder(); }
+  function selectSubject(id) { cfg.subject = id; renderBuilder(); }
+  function setPypYear(y) { cfg.pypYear = y; renderBuilder(); }
+  function setWeakScope(scope) { cfg.weakScope = scope; renderBuilder(); }
+  function setQ(n) { cfg.qCount = Math.max(4, Math.min(200, n)); if (cfg.testType==="full" && cfg.timeMode==="total") cfg.timeMin = Math.max(15, Math.round(cfg.qCount*0.6)); renderBuilder(); }
+  function setLvl(l) { cfg.level = l; renderBuilder(); }
+  function setTimeMode(m) { cfg.timeMode = m; cfg.timeMin = m==="perq" ? 36 : (cfg.testType==="full" ? Math.max(15, Math.round(cfg.qCount*0.6)) : 15); renderBuilder(); }
+  function setTime(m) { cfg.timeMin = Math.max(1, Math.min(240, m)); renderBuilder(); }
+
+  function fallbackQuestions(splits, count) {
+    const bank = {
+      Reasoning: [
+        { q: "SSC CGL Tier-I: 12, 20, 32, 48, 68, ?", hi: "SSC CGL Tier-I: 12, 20, 32, 48, 68, ?", options: ["88","92","96","100"], ans: 1, topic: "Series", note: "Diffs: +8, +12, +16, +20, +24 → 92." },
+        { q: "Statement: All pens are inks. Some inks are books. Conclusion: Some pens are books.", hi: "कथन: सभी पेन इंक हैं। कुछ इंक किताबें हैं। निष्कर्ष: कुछ पेन किताबें हैं।", options: ["Only I follows","Only II follows","Neither follows","Both follow"], ans: 2, topic: "Syllogism", note: "No direct link between pens and books." }
+      ],
+      "General Awareness": [
+        { q: "Which Schedule of the Indian Constitution deals with Anti-Defection law?", hi: "भारतीय संविधान की कौन सी अनुसूची दल-बदल कानून से संबंधित है?", options: ["8th","9th","10th","11th"], ans: 2, topic: "Polity", note: "10th Schedule (52nd Amendment, 1985)." },
+        { q: "In which sport did India win its FIRST gold medal at the 1951 Asian Games?", hi: "1951 एशियाई खेलों में भारत ने पहला स्वर्ण किस खेल में जीता?", options: ["Athletics","Swimming","Football","Weightlifting"], ans: 1, topic: "Static GK", note: "Sachin Nag in 100m freestyle swimming." }
+      ],
+      Maths: [
+        { q: "If x + 1/x = 5, find x² + 1/x².", hi: "यदि x + 1/x = 5 है, तो x² + 1/x² ज्ञात करें।", options: ["23","25","27","21"], ans: 0, topic: "Algebra", note: "5² - 2 = 23." },
+        { q: "CI on ₹10,000 for 2 yrs at 10% p.a. is:", hi: "₹10,000 पर 10% वार्षिक दर से 2 वर्ष का चक्रवृद्धि ब्याज:", options: ["₹2,000","₹2,100","₹2,200","₹1,900"], ans: 1, topic: "CI", note: "Effective rate = 21% → ₹2,100." }
+      ],
+      English: [
+        { q: "One-word substitution: A government by the wealthy.", hi: "धनिक तंत्र के लिए सही शब्द:", options: ["Oligarchy","Plutocracy","Aristocracy","Bureaucracy"], ans: 1, topic: "Vocab", note: "Plutocracy = rule by wealth." },
+        { q: "Active/Passive: 'They built this bridge in 2020.'", hi: "सही वाच्य चुनें:", options: ["This bridge is built in 2020.","This bridge was built in 2020.","This bridge has been built.","Bridge built in 2020."], ans: 1, topic: "Voice", note: "Simple past → was + V3." }
+      ],
+      Hindi: [
+        { q: "‘अंधे के हाथ बटेर लगना’ मुहावरे का अर्थ है:", hi: "‘अंधे के हाथ बटेर लगना’ मुहावरे का अर्थ है:", options: ["मेहनत से फल मिलना","अनायास मूल्यवान वस्तु मिलना","आँख खराब होना","धोखा खाना"], ans: 1, topic: "मुहावरे", note: "बिना प्रयास के कोई अच्छी चीज़ मिल जाना।" }
+      ]
+    };
+    const out = [];
+    splits.forEach(sec => {
+      const pool = bank[sec.name] || bank["General Awareness"];
+      for (let i = 0; i < sec.q; i++) {
+        const item = pool[i % pool.length];
+        out.push({ ...item, section: sec.name, part: sec.part });
+      }
+    });
+    return out.slice(0, count);
+  }
+
+  async function generateTest() {
+    const btn = document.getElementById("genBtn");
+    btn.textContent = "⏳ Generating..."; btn.disabled = true;
+    const effMin = computeEffectiveMinutes(cfg.qCount, cfg.timeMin, cfg.timeMode);
+    const splits = calcSectionSplit(cfg.qCount, effMin);
+    const modeObj = TEST_TYPES.find(t=>t.id===cfg.testType);
+    const label = cfg.testType === "full" ? "Full Mock (4 Sections)" :
+      cfg.testType === "pyp" ? `PYP ${cfg.pypYear} Archive` :
+      cfg.testType === "analyse" ? "5-Year PYP Trend Set" :
+      cfg.testType === "weak" ? (cfg.weakScope === "all" ? "All-Subject Weak Rescue Mock" : `${cfg.subject} Weak Patch`) :
+      ["sectional","chapter"].includes(cfg.testType) ? cfg.subject : modeObj.name;
+
+    try {
+      if (state.apiKey && cfg.qCount <= 40) {
+        const planStr = splits.map(s => `${s.part}:${s.name}=${s.q}Q`).join(", ");
+        const focusNote = cfg.testType === "weak" ? ` Prioritize weak topics: ${cfg.selectedWeakTopics.join(", ")}.` : "";
+        const prompt = `Create EXACTLY ${cfg.qCount} exam-grade SSC/HSSC MCQs for "${label}" (${planStr}), difficulty "${cfg.level}".${focusNote} Return ONLY JSON array: [{"part":"A","section":"Reasoning","q":"...","hi":"...","options":["A","B","C","D"],"ans":0,"topic":"subtopic","note":"concise explanation"}]`;
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+          method: "POST", headers: {"Content-Type":"application/json"},
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        const data = await res.json();
+        const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        activeQuestions = JSON.parse(raw.replace(/```json|```/g,"").trim());
+      } else {
+        activeQuestions = fallbackQuestions(splits, cfg.qCount);
+      }
+    } catch (e) {
+      activeQuestions = fallbackQuestions(splits, cfg.qCount);
+    }
+
+    btn.textContent = "✦ Generate"; btn.disabled = false;
+    const pace = Math.round((effMin * 60) / activeQuestions.length);
+    document.getElementById("rTitle").textContent = label;
+    document.getElementById("rSub").textContent = `${modeObj.name} • ${cfg.level}`;
+    document.getElementById("rQ").textContent = activeQuestions.length;
+    document.getElementById("rT").textContent = effMin;
+    document.getElementById("rM").textContent = activeQuestions.length * 2;
+    document.getElementById("rPace").textContent = `${pace} s`;
+    document.getElementById("rSectionsNote").textContent = "Sections: " + splits.map(s => `Part ${s.part} (${s.name}: ${s.q}Q, ~${s.min}m)`).join(" • ");
+    document.getElementById("readyCard").classList.remove("hidden");
+    document.getElementById("readyCard").scrollIntoView({ behavior: "smooth" });
+  }
+
+  function startExam() {
+    answers = {}; statuses = {}; qTimeSpent = {}; currentIdx = 0; paused = false;
+    const effMin = computeEffectiveMinutes(cfg.qCount, cfg.timeMin, cfg.timeMode);
+    totalSecLeft = effMin * 60;
+    document.getElementById("eHeaderTitle").textContent = document.getElementById("rTitle").textContent;
+    document.getElementById("eHeaderSub").textContent = `${state.userName || "Sachin"} • ${new Date().toLocaleDateString()}`;
+    document.getElementById("examShell").classList.remove("hidden");
+    renderPartTabs(); renderCurrentQuestion(); renderPalette(); startTimers();
+  }
+
+  function renderPartTabs() {
+    const secs = [...new Set(activeQuestions.map(q => `${q.part}|${q.section}`))];
+    const curSec = `${activeQuestions[currentIdx]?.part}|${activeQuestions[currentIdx]?.section}`;
+    document.getElementById("partTabs").innerHTML = secs.map(key => {
+      const [part, name] = key.split("|");
+      const firstIdx = activeQuestions.findIndex(q => `${q.part}|${q.section}` === key);
+      return `<button class="part-tab ${key===curSec?'active':''}" onclick="jumpQ(${firstIdx})">Part ${part}: ${name}</button>`;
+    }).join("");
+  }
+
+  function startTimers() {
+    clearInterval(mainTimer); clearInterval(qTimer);
+    mainTimer = setInterval(() => {
+      if (paused) return;
+      totalSecLeft--;
+      if (totalSecLeft <= 0) { submitExam(); return; }
+      document.getElementById("timerDisplay").textContent = `${String(Math.floor(totalSecLeft/60)).padStart(2,"0")}:${String(totalSecLeft%60).padStart(2,"0")}`;
+    }, 1000);
+    qTimer = setInterval(() => {
+      if (paused) return;
+      qTimeSpent[currentIdx] = (qTimeSpent[currentIdx] || 0) + 1;
+      const t = qTimeSpent[currentIdx];
+      document.getElementById("qTimerLabel").textContent = `${String(Math.floor(t/60)).padStart(2,"0")}:${String(t%60).padStart(2,"0")}`;
+    }, 1000);
+  }
+
+  function togglePause() { paused = !paused; document.getElementById("pauseBtn").textContent = paused ? "Resume" : "Pause"; }
+  function toggleFullScreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
+  function zoomText(d) { fontSize = Math.max(13, Math.min(24, fontSize + d)); document.getElementById("qText").style.fontSize = fontSize + "px"; }
+
+  function renderCurrentQuestion() {
+    const item = activeQuestions[currentIdx];
+    const lang = document.getElementById("langToggle").value;
+    document.getElementById("qNumLabel").textContent = `Question No. ${currentIdx + 1}`;
+    document.getElementById("qSecBadge").textContent = `Part ${item.part}: ${item.section}`;
+    document.getElementById("qText").textContent = (lang === "hi" && item.hi) ? item.hi : item.q;
+    document.getElementById("qText").style.fontSize = fontSize + "px";
+    document.getElementById("qOptions").innerHTML = item.options.map((opt, idx) => `
+      <label class="opt-radio ${answers[currentIdx]===idx?'checked':''}" onclick="pickOpt(${idx})">
+        <input type="radio" name="opt" ${answers[currentIdx]===idx?'checked':''} />
+        <span><b>${String.fromCharCode(65+idx)}.</b> ${opt}</span>
+      </label>
+    `).join("");
+    renderPartTabs();
+  }
+
+  function pickOpt(idx) { answers[currentIdx] = idx; statuses[currentIdx] = (statuses[currentIdx]==="marked" || statuses[currentIdx]==="marked-ans") ? "marked-ans" : "answered"; renderCurrentQuestion(); renderPalette(); }
+  function saveAndNext() { if (currentIdx < activeQuestions.length - 1) { currentIdx++; renderCurrentQuestion(); renderPalette(); } }
+  function markAndNext() { statuses[currentIdx] = answers[currentIdx] !== undefined ? "marked-ans" : "marked"; if (currentIdx < activeQuestions.length - 1) currentIdx++; renderCurrentQuestion(); renderPalette(); }
+  function renderPalette() {
+    let ans=0, mark=0, markAns=0;
+    document.getElementById("paletteGrid").innerHTML = activeQuestions.map((_, i) => {
+      const st = statuses[i];
+      if (st==="answered") ans++; if (st==="marked") mark++; if (st==="marked-ans") markAns++;
+      return `<button class="p-btn ${st||''} ${i===currentIdx?'current':''}" onclick="jumpQ(${i})">${i+1}</button>`;
+    }).join("");
+    document.getElementById("cntAns").textContent = ans; document.getElementById("cntMark").textContent = mark;
+    document.getElementById("cntMarkAns").textContent = markAns; document.getElementById("cntNot").textContent = activeQuestions.length - (ans + mark + markAns);
+  }
+  function jumpQ(i) { currentIdx = i; renderCurrentQuestion(); renderPalette(); }
+
+  function submitExam() {
+    clearInterval(mainTimer); clearInterval(qTimer);
+    document.getElementById("examShell").classList.add("hidden");
+    let right=0, wrong=0, skip=0, totalTime=0;
+    const secStats = {}, topicStats = {}, slowQs = [];
+    const solutions = activeQuestions.map((item, i) => {
+      const picked = answers[i], t = qTimeSpent[i] || 0; totalTime += t;
+      const isRight = picked === item.ans;
+      if (picked === undefined) skip++; else if (isRight) right++; else wrong++;
+      const sec = item.section || cfg.subject;
+      if (!secStats[sec]) secStats[sec] = { r:0, w:0, t:0, time:0 };
+      secStats[sec].t++; secStats[sec].time += t;
+      if (isRight) secStats[sec].r++; else if (picked !== undefined) secStats[sec].w++;
+      const tp = item.topic || sec;
+      if (!topicStats[tp]) topicStats[tp] = { r:0, t:0 };
+      topicStats[tp].t++; if (isRight) topicStats[tp].r++;
+      if (t >= 40) slowQs.push(`Q${i+1} (${t}s)`);
+      return { ...item, picked, isRight, time: t };
+    });
+    const score = (right * 2) - (wrong * 0.5);
+    const maxScore = activeQuestions.length * 2;
+    const accuracy = (right + wrong) ? Math.round((right / (right + wrong)) * 100) : 0;
+    const strong = Object.entries(topicStats).filter(([,v]) => v.r/v.t >= 0.7).map(([k])=>k);
+    const weak = Object.entries(topicStats).filter(([,v]) => v.r/v.t < 0.7).map(([k])=>k);
+    const patched = cfg.testType === "weak" ? strong.filter(t => cfg.selectedWeakTopics.includes(t)) : [];
+    const record = { id: Date.now(), date: new Date().toISOString(), title: document.getElementById("rTitle").textContent, level: cfg.level, right, wrong, skip, score, maxScore, accuracy, totalTime, secStats, strong, weak, patched, slowQs, solutions };
+    state.history.unshift(record); saveState(); showReport(record);
+  }
+
+  function showReport(rec) {
+    showView("report");
+    const secRows = Object.entries(rec.secStats || {}).map(([k, v]) => `<div class="split-box"><b>${k}</b><span>Right ${v.r}/${v.t} • Wrong ${v.w} • ${v.time}s</span></div>`).join("");
+    const patchedHtml = (rec.patched && rec.patched.length)
+      ? `<br/><b>Leaks Patched:</b> ${rec.patched.map(t=>`<span class="tag strong">${t} ✓</span>`).join("")}`
+      : "";
+    document.getElementById("reportContainer").innerHTML = `
+      <div class="step-head"><div><div class="step-title">📈 ${rec.title}</div><div class="muted">${new Date(rec.date).toLocaleString()} • ${rec.level}</div></div><button class="pill-btn" onclick="showView('history')">My Tests</button></div>
+      <div class="kpi-grid">
+        <div class="kpi"><b>${rec.score} / ${rec.maxScore}</b><span>Score</span></div>
+        <div class="kpi"><b>${rec.accuracy}%</b><span>Accuracy</span></div>
+        <div class="kpi"><b style="color:var(--green);">${rec.right}</b><span>Correct</span></div>
+        <div class="kpi"><b style="color:var(--red);">${rec.wrong}</b><span>Wrong</span></div>
+        <div class="kpi"><b>${rec.skip}</b><span>Skipped</span></div>
+        <div class="kpi"><b>${rec.totalTime}s</b><span>Time</span></div>
+      </div>
+      <div class="split-grid">${secRows}</div>
+      <div style="margin-bottom:14px;">
+        <b>Strong:</b> ${rec.strong.length ? rec.strong.map(t=>`<span class="tag strong">${t}</span>`).join("") : '<span class="muted">-</span>'}<br/>
+        <b>Weak:</b> ${rec.weak.length ? rec.weak.map(t=>`<span class="tag weak">${t}</span>`).join("") : '<span class="muted">-</span>'}<br/>
+        <b>Slow (≥40s):</b> ${rec.slowQs.length ? rec.slowQs.map(t=>`<span class="tag slow">${t}</span>`).join("") : '<span class="muted">Good</span>'}${patchedHtml}
+      </div>
+      ${rec.solutions.map((s,i)=>`<div class="sol-item ${s.isRight?'right':'wrong'}"><b>Q${i+1} [${s.section}] (${s.topic} • ${s.time}s):</b> ${s.q}<br/><span class="muted">Your: <b>${s.picked!==undefined?s.options[s.picked]:'Skip'}</b> • Ans: <b style="color:var(--green);">${s.options[s.ans]}</b></span><div style="margin-top:4px; font-size:13px;">💡 <i>${s.note}</i></div></div>`).join("")}
+    `;
+  }
+
+  function renderHistory() {
+    const el = document.getElementById("historyList");
+    if (!state.history.length) { el.innerHTML = `<div class="muted">No tests yet.</div>`; return; }
+    el.innerHTML = state.history.map(h => `
+      <div class="hist-item">
+        <div><div style="font-weight:700;">${h.title} (${h.level})</div><div class="muted">${new Date(h.date).toLocaleString()} • ${h.totalTime}s</div><div style="margin-top:4px; font-size:12.5px;">Score: <b>${h.score}/${h.maxScore}</b> • Acc: <b>${h.accuracy}%</b> • R: <b style="color:var(--green);">${h.right}</b> • W: <b style="color:var(--red);">${h.wrong}</b></div></div>
+        <button class="pill-btn active" onclick="openHistoryReport(${h.id})">Report</button>
+      </div>
+    `).join("");
+  }
+  function openHistoryReport(id) { const rec = state.history.find(h=>h.id===id); if (rec) showReport(rec); }
+  function clearHistory() { if (confirm("Delete all reports?")) { state.history=[]; saveState(); renderHistory(); } }
+
+  function showView(v) {
+    document.getElementById("viewHome").classList.toggle("hidden", v!=="home");
+    document.getElementById("viewBuild").classList.toggle("hidden", v!=="build");
+    document.getElementById("viewHistory").classList.toggle("hidden", v!=="history");
+    document.getElementById("viewReport").classList.toggle("hidden", v!=="report");
+    document.getElementById("homeBtn").classList.toggle("active", v==="home");
+    document.getElementById("tabBuild").classList.toggle("active", v==="build");
+    document.getElementById("tabHistory").classList.toggle("active", v==="history");
+    if (v==="history") renderHistory();
+    if (v==="home") renderChat();
+  }
+
+  function openSettings() { document.getElementById("apiKeyInput").value = state.apiKey || ""; document.getElementById("userNameInput").value = state.userName || "Sachin"; document.getElementById("settingsModal").classList.remove("hidden"); }
+  function saveSettings() { state.apiKey = document.getElementById("apiKeyInput").value.trim(); state.userName = document.getElementById("userNameInput").value.trim() || "Sachin"; saveState(); document.getElementById("settingsModal").classList.add("hidden"); }
+
+  applyNight();
+  saveState();
+  renderChat();
+  renderBuilder();
+</script>
+</body>
+</html>
