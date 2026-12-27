@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Study Jarvis — AI Mock Test Studio</title>
+  <title>Sachin's Personal Space</title>
   <style>
     :root {
       --primary: #5b3df5;
       --primary-dark: #3f24c7;
       --bg: #f4f6fb;
       --card: #ffffff;
+      --soft: #f8fafc;
       --text: #111827;
       --muted: #6b7280;
       --border: #e5e7eb;
@@ -18,40 +19,55 @@
       --blue: #2e2ab8;
       --amber: #d97706;
     }
+    body.night {
+      --bg: #0b1020;
+      --card: #121a30;
+      --soft: #0f1629;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --border: #24304f;
+    }
     * { box-sizing: border-box; font-family: Inter, system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
-    button, select, input { font-family: inherit; }
+    body { margin: 0; background: var(--bg); color: var(--text); transition: background 0.2s, color 0.2s; }
+    button, select, input, textarea { font-family: inherit; }
     button { cursor: pointer; }
 
     /* Topbar */
     .topbar {
-      background: rgba(255,255,255,0.92); backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border); padding: 12px 24px;
+      background: color-mix(in srgb, var(--card) 92%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 11px 20px;
       display: flex; align-items: center; justify-content: space-between;
-      position: sticky; top: 0; z-index: 20; gap: 10px; flex-wrap: wrap;
+      position: sticky; top: 0; z-index: 30; gap: 10px; flex-wrap: wrap;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-icon {
-      width: 38px; height: 38px; border-radius: 12px;
-      background: linear-gradient(135deg, #4328c9, #7c5cff);
-      color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 18px;
-      box-shadow: 0 6px 16px rgba(91,61,245,0.28);
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .home-icon-btn {
+      width: 40px; height: 40px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--soft); color: var(--text);
+      display: grid; place-items: center; transition: 0.15s;
     }
-    .brand-title { font-weight: 800; font-size: 16px; line-height: 1.1; }
-    .brand-sub { font-size: 12px; color: var(--green); font-weight: 600; }
-    .nav-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .home-icon-btn:hover, .home-icon-btn.active {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+    .brand-title { font-weight: 800; font-size: 16px; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 11.5px; color: var(--green); font-weight: 600; }
+    .nav-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .pill-btn {
-      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
-      background: #f3f4f6; color: #374151; font-weight: 600; font-size: 13px; transition: 0.15s;
+      padding: 8px 13px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--soft); color: var(--text); font-weight: 600; font-size: 13px;
     }
-    .pill-btn:hover { border-color: #c7d2fe; }
     .pill-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .icon-circle {
+      width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--soft); color: var(--text); display: grid; place-items: center; font-size: 15px;
+    }
 
     /* Layout */
-    .container { max-width: 1000px; margin: 24px auto; padding: 0 16px 64px; }
+    .container { max-width: 1020px; margin: 22px auto; padding: 0 16px 64px; }
     .section-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 16px rgba(17,24,39,0.03);
+      padding: 20px; margin-bottom: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.04);
     }
     .step-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 8px; flex-wrap: wrap; }
     .step-title { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; }
@@ -61,115 +77,103 @@
     }
     .muted { color: var(--muted); font-size: 13px; }
 
+    /* Home Space */
+    .home-grid { display: grid; grid-template-columns: 320px 1fr; gap: 16px; }
+    @media (max-width: 820px) { .home-grid { grid-template-columns: 1fr; } }
+    .timer-card {
+      background: linear-gradient(145deg, #3720b8, #6342ff); color: #fff;
+      border-radius: 18px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .timer-big { font-size: 42px; font-weight: 900; font-variant-numeric: tabular-nums; margin: 10px 0; }
+    .timer-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .t-btn {
+      padding: 9px 14px; border-radius: 10px; border: none; font-weight: 700; font-size: 13px;
+      background: rgba(255,255,255,0.2); color: #fff;
+    }
+    .t-btn.solid { background: #fff; color: #2b1796; }
+
+    .chat-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 16px; display: flex; flex-direction: column; height: 420px;
+    }
+    .chat-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
+    .msg { max-width: 84%; padding: 10px 14px; border-radius: 14px; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; }
+    .msg.user { align-self: flex-end; background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
+    .msg.bot { align-self: flex-start; background: var(--soft); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+    .chat-form { display: flex; gap: 8px; margin-top: 10px; }
+    .chat-input {
+      flex: 1; padding: 10px 13px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--soft); color: var(--text); outline: none;
+    }
+
+    /* Builder Grids */
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
     .opt-card {
-      border: 1.5px solid var(--border); border-radius: 14px; padding: 14px; background: #fff;
-      display: flex; align-items: flex-start; gap: 12px; text-align: left; transition: 0.15s;
+      border: 1.5px solid var(--border); border-radius: 14px; padding: 14px; background: var(--card);
+      color: var(--text); display: flex; align-items: flex-start; gap: 12px; text-align: left; transition: 0.15s;
     }
-    .opt-card:hover { border-color: #a5b4fc; transform: translateY(-1px); }
-    .opt-card.selected { border-color: var(--primary); background: #f5f3ff; box-shadow: 0 0 0 1px var(--primary); }
-    .ico-box {
-      width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
-      font-weight: 800; font-size: 13px; flex-shrink: 0;
-    }
+    .opt-card:hover { border-color: #818cf8; transform: translateY(-1px); }
+    .opt-card.selected { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, var(--card)); box-shadow: 0 0 0 1px var(--primary); }
+    .ico-box { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; font-size: 13px; flex-shrink: 0; }
     .opt-title { font-weight: 700; font-size: 15px; margin-bottom: 2px; }
     .opt-desc { font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
-    .opt-meta { font-size: 12px; font-weight: 700; color: var(--primary-dark); }
+    .opt-meta { font-size: 12px; font-weight: 700; color: var(--primary); }
 
-    /* Config Builder */
-    .builder-card { border-radius: 20px; overflow: hidden; border: 1px solid var(--border); background: #fff; box-shadow: 0 10px 28px rgba(67,40,201,0.08); }
-    .builder-head {
-      background: linear-gradient(135deg, #3c22c4, #6c47ff); color: #fff;
-      padding: 20px 22px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;
-    }
+    .builder-card { border-radius: 20px; overflow: hidden; border: 1px solid var(--border); background: var(--card); box-shadow: 0 10px 28px rgba(0,0,0,0.06); }
+    .builder-head { background: linear-gradient(135deg, #3c22c4, #6c47ff); color: #fff; padding: 20px 22px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
     .builder-body { padding: 20px 22px; }
-    .mode-switch {
-      display: inline-flex; border: 1px solid var(--border); border-radius: 999px;
-      padding: 2px; background: #f3f4f6;
-    }
-    .mode-switch button {
-      border: none; background: transparent; padding: 5px 12px; border-radius: 999px;
-      font-size: 12px; font-weight: 700; color: #374151;
-    }
+    .mode-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; padding: 2px; background: var(--soft); }
+    .mode-switch button { border: none; background: transparent; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--muted); }
     .mode-switch button.active { background: var(--primary); color: #fff; }
-
     .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 16px; align-items: center; }
-    .chip {
-      padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border);
-      background: #fff; font-weight: 600; font-size: 13px; color: #374151; transition: 0.12s;
-    }
-    .chip.selected { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 4px 12px rgba(91,61,245,0.25); }
-    .inline-input {
-      width: 92px; padding: 7px 11px; border: 1px solid #cbd5e1; border-radius: 999px;
-      font-size: 13px; outline: none;
-    }
-    .split-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px;
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 16px;
-    }
-    .split-box { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
-    .split-box b { display: block; font-size: 13px; color: #111827; }
-    .split-box span { font-size: 12px; color: var(--primary-dark); font-weight: 700; }
+    .chip { padding: 8px 15px; border-radius: 999px; border: 1px solid var(--border); background: var(--soft); font-weight: 600; font-size: 13px; color: var(--text); }
+    .chip.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .inline-input { width: 92px; padding: 7px 11px; border: 1px solid var(--border); border-radius: 999px; font-size: 13px; background: var(--soft); color: var(--text); }
+    .split-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; background: var(--soft); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 16px; }
+    .split-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .split-box b { display: block; font-size: 13px; }
+    .split-box span { font-size: 12px; color: var(--primary); font-weight: 700; }
 
-    .primary-btn {
-      width: 100%; padding: 13px 16px; border-radius: 12px; border: none;
-      background: linear-gradient(90deg, #472ce0, #6d4aff); color: #fff;
-      font-size: 15px; font-weight: 700; box-shadow: 0 8px 20px rgba(71,44,224,0.25);
-    }
-    .secondary-btn {
-      padding: 12px 22px; border-radius: 12px; border: 1px solid var(--border);
-      background: #fff; font-weight: 600; font-size: 14px; color: #374151;
+    .trend-box {
+      background: var(--soft); border: 1px dashed var(--primary); border-radius: 14px;
+      padding: 14px; margin-bottom: 16px; font-size: 13px; line-height: 1.65;
     }
 
-    /* Ready / Start Card */
+    .primary-btn { width: 100%; padding: 13px 16px; border-radius: 12px; border: none; background: linear-gradient(90deg, #472ce0, #6d4aff); color: #fff; font-size: 15px; font-weight: 700; }
+    .secondary-btn { padding: 12px 20px; border-radius: 12px; border: 1px solid var(--border); background: var(--soft); font-weight: 600; font-size: 14px; color: var(--text); }
+
     .summary-stats { display: flex; gap: 8px; flex-wrap: wrap; }
-    .stat-pill {
-      background: rgba(255,255,255,0.18); padding: 8px 12px; border-radius: 10px;
-      font-size: 11.5px; min-width: 72px; text-align: center;
-    }
+    .stat-pill { background: rgba(255,255,255,0.18); padding: 8px 12px; border-radius: 10px; font-size: 11.5px; min-width: 72px; text-align: center; }
     .stat-pill b { display: block; font-size: 16px; }
-    .diff-bar { display: flex; height: 7px; border-radius: 999px; overflow: hidden; margin: 10px 0 14px; background: #e5e7eb; }
-    .plan-list { margin: 0; padding-left: 18px; color: #374151; font-size: 13.5px; line-height: 1.75; }
+    .diff-bar { display: flex; height: 7px; border-radius: 999px; overflow: hidden; margin: 10px 0 14px; background: var(--border); }
+    .plan-list { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.75; }
 
-    /* Exam Interface */
-    .exam-shell { position: fixed; inset: 0; background: #fff; z-index: 50; display: flex; flex-direction: column; }
-    .exam-top {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 16px; border-bottom: 1px solid var(--border); gap: 10px; flex-wrap: wrap;
-    }
+    /* Exam Shell */
+    .exam-shell { position: fixed; inset: 0; background: var(--card); z-index: 50; display: flex; flex-direction: column; }
+    .exam-top { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid var(--border); gap: 10px; flex-wrap: wrap; }
     .exam-title { text-align: center; }
     .exam-title b { font-size: 15px; }
     .exam-title div { font-size: 12px; color: var(--muted); }
-    .timer-box { font-size: 18px; font-weight: 800; color: var(--blue); font-variant-numeric: tabular-nums; }
-    .exam-subbar {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 8px 16px; border-bottom: 1px solid var(--border); background: #f9fafb; flex-wrap: wrap; gap: 8px;
-    }
+    .timer-box { font-size: 18px; font-weight: 800; color: var(--primary); font-variant-numeric: tabular-nums; }
+    .exam-subbar { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px; border-bottom: 1px solid var(--border); background: var(--soft); flex-wrap: wrap; gap: 8px; }
     .part-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-    .part-tab {
-      border: 1px solid #cbd5e1; background: #fff; color: #1f2937; padding: 6px 12px;
-      border-radius: 8px; font-weight: 700; font-size: 12.5px;
-    }
+    .part-tab { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 12.5px; }
     .part-tab.active { background: var(--green); color: #fff; border-color: var(--green); }
     .exam-main { flex: 1; display: grid; grid-template-columns: 1fr 278px; overflow: hidden; }
     @media (max-width: 820px) { .exam-main { grid-template-columns: 1fr; overflow-y: auto; } .palette-panel { border-left: none; border-top: 1px solid var(--border); } }
     .q-area { padding: 20px 24px; overflow-y: auto; }
     .q-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 16px; flex-wrap: wrap; gap: 8px; }
     .q-meta { display: flex; gap: 8px; align-items: center; font-size: 12.5px; color: var(--muted); }
-    .sec-chip { background: #ede9fe; color: var(--primary-dark); padding: 3px 9px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+    .sec-chip { background: color-mix(in srgb, var(--primary) 16%, var(--card)); color: var(--primary); padding: 3px 9px; border-radius: 999px; font-weight: 700; font-size: 12px; }
     .mark-badge { background: #dcfce7; color: #15803d; padding: 3px 8px; border-radius: 999px; font-weight: 700; font-size: 12px; }
     .q-text { font-size: 16px; font-weight: 500; line-height: 1.55; margin-bottom: 18px; }
-    .opt-radio {
-      display: flex; align-items: center; gap: 12px; padding: 12px 14px;
-      border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; cursor: pointer; transition: 0.12s;
-    }
-    .opt-radio:hover { background: #f9fafb; }
-    .opt-radio.checked { border-color: var(--primary); background: #f5f3ff; }
+    .opt-radio { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; cursor: pointer; }
+    .opt-radio.checked { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, var(--card)); }
 
-    .palette-panel { border-left: 1px solid var(--border); padding: 14px; overflow-y: auto; background: #fcfcfd; }
+    .palette-panel { border-left: 1px solid var(--border); padding: 14px; overflow-y: auto; background: var(--soft); }
     .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 12px 0 18px; }
-    .p-btn { height: 36px; border-radius: 8px; border: none; font-weight: 700; font-size: 12.5px; background: #2e2ab8; color: #fff; }
-    .p-btn.current { outline: 2px solid #000; outline-offset: 2px; }
+    .p-btn { height: 36px; border-radius: 8px; border: none; font-weight: 700; font-size: 12.5px; background: var(--blue); color: #fff; }
+    .p-btn.current { outline: 2px solid var(--text); outline-offset: 2px; }
     .p-btn.answered { background: var(--green); }
     .p-btn.marked { background: var(--red); }
     .p-btn.marked-ans { background: var(--amber); }
@@ -178,61 +182,93 @@
 
     /* Report & History */
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 18px; }
-    .kpi { background: #f9fafb; border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }
-    .kpi b { display: block; font-size: 22px; color: var(--primary-dark); }
+    .kpi { background: var(--soft); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }
+    .kpi b { display: block; font-size: 22px; color: var(--primary); }
     .kpi span { font-size: 12px; color: var(--muted); }
     .tag { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; margin: 3px 4px 3px 0; }
     .tag.weak { background: #fee2e2; color: #b91c1c; }
     .tag.strong { background: #dcfce7; color: #15803d; }
     .tag.slow { background: #fef3c7; color: #92400e; }
-    .sol-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+    .sol-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; background: var(--soft); }
     .sol-item.right { border-left: 4px solid var(--green); }
     .sol-item.wrong { border-left: 4px solid var(--red); }
-    .hist-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 10px; flex-wrap: wrap; }
+    .hist-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 10px; flex-wrap: wrap; background: var(--soft); }
 
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: grid; place-items: center; z-index: 60; padding: 16px; }
-    .modal-box { background: #fff; border-radius: 16px; max-width: 440px; width: 100%; padding: 20px; }
-    .modal-box input { width: 100%; padding: 10px; margin: 6px 0 12px; border: 1px solid var(--border); border-radius: 8px; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: grid; place-items: center; z-index: 60; padding: 16px; }
+    .modal-box { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 16px; max-width: 440px; width: 100%; padding: 20px; }
+    .modal-box input { width: 100%; padding: 10px; margin: 6px 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--soft); color: var(--text); }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
 
   <header class="topbar">
-    <div class="brand">
-      <div class="brand-icon">✦</div>
+    <div class="brand-wrap">
+      <button class="home-icon-btn active" id="homeBtn" title="Home" aria-label="Home" onclick="showView('home')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
+        </svg>
+      </button>
       <div>
-        <div class="brand-title">Study Jarvis</div>
-        <div class="brand-sub">● AI Test Assistant • SSC Engine</div>
+        <div class="brand-title">Sachin's Personal Space</div>
+        <div class="brand-sub">● Study Hub • Live</div>
       </div>
     </div>
     <div class="nav-actions">
-      <button class="pill-btn active" id="tabBuild" onclick="showView('build')">+ Build Test</button>
+      <button class="pill-btn" id="tabBuild" onclick="showView('build')">+ Mock Studio</button>
       <button class="pill-btn" id="tabHistory" onclick="showView('history')">My Tests (<span id="histCount">0</span>)</button>
-      <button class="pill-btn" onclick="openSettings()">⚙ API Setup</button>
+      <button class="icon-circle" id="nightBtn" title="Night Mode" onclick="toggleNight()">🌙</button>
+      <button class="pill-btn" onclick="openSettings()">⚙ API</button>
     </div>
   </header>
 
-  <main class="container" id="viewBuild">
-    <!-- Step 1 -->
+  <!-- HOME VIEW: Study Timer + Personal Assistant Chatbot -->
+  <main class="container" id="viewHome">
+    <div class="home-grid">
+      <div class="timer-card">
+        <div>
+          <div style="font-size:12px; opacity:0.85; font-weight:700; letter-spacing:0.04em;">STUDY TIMER</div>
+          <div class="timer-big" id="studyTimerDisplay">00:00:00</div>
+          <div style="font-size:13px; opacity:0.92;">Aaj ka logged time: <b id="todayStudyMin">0 min</b></div>
+        </div>
+        <div class="timer-btns" style="margin-top:18px;">
+          <button class="t-btn solid" id="studyStartBtn" onclick="toggleStudyTimer()">Start</button>
+          <button class="t-btn" onclick="logAndResetStudy()">Save & Reset</button>
+        </div>
+      </div>
+
+      <div class="chat-card">
+        <div class="step-head" style="margin-bottom:8px;">
+          <div class="step-title" style="font-size:16px;">✦ Personal Assistant</div>
+          <button class="pill-btn" onclick="clearChat()">Clear</button>
+        </div>
+        <div class="chat-log" id="chatLog"></div>
+        <form class="chat-form" onsubmit="sendChat(event)">
+          <input class="chat-input" id="chatInput" placeholder="Padhai, polity, shorthand, CET/SSC strategy poochho..." required />
+          <button class="pill-btn active" type="submit">Send</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- MOCK STUDIO VIEW -->
+  <main class="container hidden" id="viewBuild">
     <div class="section-card">
       <div class="step-head">
         <div class="step-title"><span class="step-num">1</span> Pick a test type</div>
-        <span class="muted">6 types</span>
+        <span class="muted">6 modes</span>
       </div>
       <div class="grid-3" id="testTypeGrid"></div>
     </div>
 
-    <!-- Step 2 (Sectional / Chapter / Weak) -->
     <div class="section-card" id="sectionBox">
       <div class="step-head">
         <div class="step-title"><span class="step-num">2</span> Pick a subject / section</div>
-        <span class="muted">SSC + Hindi (5 subjects)</span>
+        <span class="muted">SSC + Hindi</span>
       </div>
       <div class="grid-3" id="subjectGrid"></div>
     </div>
 
-    <!-- Step 3: Config Card -->
     <div class="builder-card">
       <div class="builder-head">
         <div>
@@ -243,12 +279,13 @@
         <div style="font-size:12px; background:rgba(255,255,255,0.2); padding:6px 12px; border-radius:999px;" id="todayCount">0 tests today</div>
       </div>
       <div class="builder-body">
-        <div class="muted">+2 for right • −0.50 for wrong • exam pace: <b id="paceLabel">36 s a question</b></div>
+        <div id="modeSpecialBox" class="trend-box hidden"></div>
+
+        <div class="muted">+2 for right • −0.50 for wrong • pace: <b id="paceLabel">36 s a question</b></div>
 
         <div style="margin-top:14px; font-weight:700; font-size:13.5px;">Questions</div>
         <div class="chip-row" id="qChips"></div>
 
-        <!-- 4-Section SSC Split Preview for Full Mock -->
         <div id="fullMockSplitBox" class="hidden">
           <div style="font-weight:700; font-size:13.5px; margin-bottom:8px;">4-Section Equal Split (Reasoning • GK • Maths • English)</div>
           <div class="split-grid" id="splitGrid"></div>
@@ -266,11 +303,10 @@
         </div>
         <div class="chip-row" id="timeChips"></div>
 
-        <button class="primary-btn" id="genBtn" onclick="generateTest()">✦ Generate test</button>
+        <button class="primary-btn" id="genBtn" onclick="generateTest()">✦ Generate</button>
       </div>
     </div>
 
-    <!-- Step 4: Start Popup Card -->
     <div class="builder-card hidden" id="readyCard" style="margin-top:20px;">
       <div class="builder-head">
         <div>
@@ -286,26 +322,25 @@
       </div>
       <div class="builder-body">
         <div id="rSectionsNote" class="muted" style="margin-bottom:8px; font-weight:600;"></div>
-        <div class="muted"><b>DIFFICULTY MIX:</b> <span id="rDiffText">Easy • Medium • Hard</span></div>
         <div class="diff-bar">
-          <div id="barE" style="background:#06b6d4; width:20%;"></div>
-          <div id="barM" style="background:#6d4aff; width:45%;"></div>
-          <div id="barH" style="background:#1e1b4b; width:35%;"></div>
+          <div style="background:#06b6d4; width:20%;"></div>
+          <div style="background:#6d4aff; width:45%;"></div>
+          <div style="background:#1e1b4b; width:35%;"></div>
         </div>
-        <div style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:6px;">ATTEMPT PLAN</div>
         <ol class="plan-list">
           <li>Pace: <b id="rPace">36 s</b> per question (SSC benchmark: 100 Q in 60 min = 15 min/section).</li>
           <li>Switch across Part A–D tabs anytime; section-wise report tracks speed & weak topics.</li>
           <li>Solutions & teacher notes open immediately after submit.</li>
         </ol>
         <div style="display:flex; gap:10px; margin-top:16px;">
-          <button class="primary-btn" onclick="startExam()">▶ Start test</button>
+          <button class="primary-btn" onclick="startExam()">▶ Start</button>
           <button class="secondary-btn" onclick="document.getElementById('readyCard').classList.add('hidden')">Discard</button>
         </div>
       </div>
     </div>
   </main>
 
+  <!-- MY TESTS -->
   <main class="container hidden" id="viewHistory">
     <div class="section-card">
       <div class="step-head">
@@ -316,11 +351,12 @@
     </div>
   </main>
 
+  <!-- REPORT -->
   <main class="container hidden" id="viewReport">
     <div class="section-card" id="reportContainer"></div>
   </main>
 
-  <!-- Exam Shell -->
+  <!-- EXAM SHELL -->
   <div class="exam-shell hidden" id="examShell">
     <div class="exam-top">
       <div style="display:flex; gap:6px;">
@@ -329,7 +365,7 @@
       </div>
       <div class="exam-title">
         <b id="eHeaderTitle">AI Full Mock</b>
-        <div id="eHeaderSub">Study Jarvis • Live Mode</div>
+        <div id="eHeaderSub">Sachin's Personal Space</div>
       </div>
       <div style="display:flex; align-items:center; gap:10px;">
         <div style="text-align:right;">
@@ -347,7 +383,7 @@
         <button class="pill-btn" style="background:var(--primary); color:#fff; border:none;" onclick="markAndNext()">Mark For Review</button>
         <button class="pill-btn" style="background:#2e2ab8; color:#fff; border:none;" onclick="saveAndNext()">Save & Next</button>
       </div>
-      <button class="pill-btn" style="border-color:var(--green); color:var(--green); background:#fff;" onclick="submitExam()">Submit Test</button>
+      <button class="pill-btn" style="border-color:var(--green); color:var(--green); background:transparent;" onclick="submitExam()">Submit Test</button>
     </div>
 
     <div class="exam-main">
@@ -358,7 +394,7 @@
             <span class="sec-chip" id="qSecBadge">Reasoning</span>
             <span>⏱ <b id="qTimerLabel">00:00</b></span>
             <span class="mark-badge">+2 / -0.5</span>
-            <select id="langToggle" onchange="renderCurrentQuestion()" style="border:1px solid var(--border); border-radius:6px; padding:3px 6px;">
+            <select id="langToggle" onchange="renderCurrentQuestion()" style="border:1px solid var(--border); border-radius:6px; padding:3px 6px; background:var(--card); color:var(--text);">
               <option value="en">EN</option>
               <option value="hi">HI</option>
             </select>
@@ -369,12 +405,12 @@
       </div>
 
       <aside class="palette-panel">
-        <div style="font-weight:700; font-size:14px; text-align:center;" id="paletteTitle">Question Palette</div>
+        <div style="font-weight:700; font-size:14px; text-align:center;">Question Palette</div>
         <div class="palette-grid" id="paletteGrid"></div>
-        <div style="background:#f3f4f6; padding:10px; border-radius:10px;">
+        <div style="background:var(--card); border:1px solid var(--border); padding:10px; border-radius:10px;">
           <div style="font-weight:700; text-align:center; margin-bottom:6px; font-size:13px;">Analysis</div>
           <div class="analysis-row"><span>Answered</span><span class="cnt-pill" style="background:var(--green);" id="cntAns">0</span></div>
-          <div class="analysis-row"><span>Not Answered</span><span class="cnt-pill" style="background:#2e2ab8;" id="cntNot">0</span></div>
+          <div class="analysis-row"><span>Not Answered</span><span class="cnt-pill" style="background:var(--blue);" id="cntNot">0</span></div>
           <div class="analysis-row"><span>Marked</span><span class="cnt-pill" style="background:var(--red);" id="cntMark">0</span></div>
           <div class="analysis-row"><span>Marked & Answered</span><span class="cnt-pill" style="background:var(--amber);" id="cntMarkAns">0</span></div>
         </div>
@@ -382,13 +418,13 @@
     </div>
   </div>
 
-  <!-- Settings Modal -->
+  <!-- API MODAL -->
   <div class="modal-bg hidden" id="settingsModal">
     <div class="modal-box">
-      <h3 style="margin-top:0;">⚙ Jarvis API Setup</h3>
-      <label class="muted">Gemini API Key (Google AI Studio)</label>
+      <h3 style="margin-top:0;">⚙ API Setup</h3>
+      <label class="muted">Gemini API Key (Chatbot + Live AI Questions)</label>
       <input id="apiKeyInput" type="password" placeholder="AIza..." />
-      <label class="muted">Aapka Naam</label>
+      <label class="muted">Name</label>
       <input id="userNameInput" type="text" placeholder="Sachin" />
       <div style="display:flex; gap:8px;">
         <button class="primary-btn" onclick="saveSettings()">Save</button>
@@ -402,9 +438,9 @@
     { id: "full", name: "Full Mock", desc: "4 sections • SSC pattern", meta: "100 Q • 60 min", bg: "#eef2ff", color: "#4338ca", ico: "FM", defQ: 100, defT: 60 },
     { id: "sectional", name: "Sectional", desc: "One full section", meta: "25 Q • 15 min each", bg: "#ecfeff", color: "#0f766e", ico: "SC", defQ: 25, defT: 15 },
     { id: "chapter", name: "Chapter Test", desc: "One or more chapters", meta: "10 Q a chapter", bg: "#fdf4ff", color: "#a21caf", ico: "CT", defQ: 10, defT: 8 },
-    { id: "pyp", name: "Previous Year Papers", desc: "Real exam papers, by year", meta: "SSC / HSSC trend", bg: "#ecfdf5", color: "#047857", ico: "PY", defQ: 20, defT: 15 },
-    { id: "weak", name: "Weak Chapters", desc: "Fresh Qs on weak topics", meta: "Auto-picked", bg: "#fef2f2", color: "#dc2626", ico: "WK", defQ: 10, defT: 8 },
-    { id: "analyse", name: "Analyse Last 5 Years PYP", desc: "New mock from PYP trend", meta: "Smart mix", bg: "#fffbeb", color: "#d97706", ico: "5Y", defQ: 60, defT: 36 },
+    { id: "pyp", name: "Previous Year Papers", desc: "Year-wise paper archive", meta: "2021–2025 shifts", bg: "#ecfdf5", color: "#047857", ico: "PY", defQ: 20, defT: 15 },
+    { id: "weak", name: "Weak Chapters", desc: "Auto-picked from reports", meta: "Target weak tags", bg: "#fef2f2", color: "#dc2626", ico: "WK", defQ: 10, defT: 8 },
+    { id: "analyse", name: "Analyse Last 5 Years PYP", desc: "Trend audit + practice", meta: "Frequency & shift", bg: "#fffbeb", color: "#d97706", ico: "5Y", defQ: 25, defT: 15 },
   ];
 
   const SUBJECTS = [
@@ -415,6 +451,7 @@
     { id: "Hindi", code: "HI", name: "Hindi (हिन्दी व्याकरण)", meta: "25 Q • 15 min", color: "#2563eb" },
   ];
 
+  const PYP_YEARS = [2025, 2024, 2023, 2022, 2021];
   const FULL_MOCK_SECTIONS = ["Reasoning", "General Awareness", "Maths", "English"];
   const LEVELS = ["Mixed", "Easy", "Medium", "Hard"];
   const FULL_Q_PRESETS = [40, 60, 80, 100, 120];
@@ -422,47 +459,116 @@
   const FULL_TIME_PRESETS = [30, 45, 60, 90, 120];
   const OTHER_TIME_PRESETS = [8, 11, 15, 25, 30];
 
-  const state = JSON.parse(localStorage.getItem("jarvis_v2") || '{"apiKey":"","userName":"Sachin","history":[]}');
-  let cfg = { testType: "full", subject: "General Awareness", qCount: 100, level: "Mixed", timeMin: 60, timeMode: "total" };
-  let activeQuestions = [];
-  let answers = {}, statuses = {}, qTimeSpent = {};
+  const state = JSON.parse(localStorage.getItem("sachin_space_v1") || JSON.stringify({
+    apiKey: "", userName: "Sachin", night: false,
+    history: [], studyLog: {},
+    chat: [{ role: "bot", text: "Ready. Yahan study timer chalao ya polity, reasoning, PYP trend, shorthand, aur test strategy poochho." }]
+  }));
+
+  let cfg = { testType: "full", subject: "General Awareness", pypYear: 2025, qCount: 100, level: "Mixed", timeMin: 60, timeMode: "total" };
+  let studySec = 0, studyInterval = null;
+  let activeQuestions = [], answers = {}, statuses = {}, qTimeSpent = {};
   let currentIdx = 0, totalSecLeft = 0, mainTimer = null, qTimer = null, paused = false, fontSize = 16;
 
+  function saveState() {
+    localStorage.setItem("sachin_space_v1", JSON.stringify(state));
+    document.getElementById("histCount").textContent = state.history.length;
+    const today = new Date().toISOString().slice(0,10);
+    const tc = state.history.filter(h => h.date.slice(0,10) === today).length;
+    const el = document.getElementById("todayCount");
+    if (el) el.textContent = `${tc} tests today`;
+    const mins = Math.round((state.studyLog[today] || 0) / 60);
+    document.getElementById("todayStudyMin").textContent = `${mins} min`;
+  }
+
+  function applyNight() {
+    document.body.classList.toggle("night", !!state.night);
+    document.getElementById("nightBtn").textContent = state.night ? "☀️" : "🌙";
+  }
+  function toggleNight() { state.night = !state.night; applyNight(); saveState(); }
+
+  /* Study Timer */
+  function toggleStudyTimer() {
+    const btn = document.getElementById("studyStartBtn");
+    if (studyInterval) {
+      clearInterval(studyInterval); studyInterval = null; btn.textContent = "Resume";
+    } else {
+      btn.textContent = "Pause";
+      studyInterval = setInterval(() => {
+        studySec++;
+        const h = String(Math.floor(studySec/3600)).padStart(2,"0");
+        const m = String(Math.floor((studySec%3600)/60)).padStart(2,"0");
+        const s = String(studySec%60).padStart(2,"0");
+        document.getElementById("studyTimerDisplay").textContent = `${h}:${m}:${s}`;
+      }, 1000);
+    }
+  }
+  function logAndResetStudy() {
+    clearInterval(studyInterval); studyInterval = null;
+    const today = new Date().toISOString().slice(0,10);
+    state.studyLog[today] = (state.studyLog[today] || 0) + studySec;
+    studySec = 0;
+    document.getElementById("studyTimerDisplay").textContent = "00:00:00";
+    document.getElementById("studyStartBtn").textContent = "Start";
+    saveState();
+  }
+
+  /* Chatbot */
+  function renderChat() {
+    document.getElementById("chatLog").innerHTML = state.chat.map(m =>
+      `<div class="msg ${m.role}">${m.text}</div>`
+    ).join("");
+    const log = document.getElementById("chatLog");
+    log.scrollTop = log.scrollHeight;
+  }
+  function clearChat() {
+    state.chat = [{ role: "bot", text: "Chat cleared. Kya padhna ya plan karna hai?" }];
+    saveState(); renderChat();
+  }
+  async function sendChat(e) {
+    e.preventDefault();
+    const inp = document.getElementById("chatInput");
+    const text = inp.value.trim();
+    if (!text) return;
+    state.chat.push({ role: "user", text });
+    inp.value = "";
+    renderChat();
+
+    let reply = "";
+    if (state.apiKey) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+          method: "POST", headers: {"Content-Type":"application/json"},
+          body: JSON.stringify({ contents: [{ parts: [{ text: `You are Sachin's concise personal study assistant for Indian govt exams (SSC/HSSC/CET/Stenographer). Reply clearly in Hinglish/English: ${text}` }] }] })
+        });
+        const data = await res.json();
+        reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      } catch (err) {}
+    }
+    if (!reply) {
+      reply = `Focus plan for "${text}":\n1. 35 min core concept + short notes.\n2. 25 min PYQ/MCQ practice (strict timer).\n3. Error log mein galat option ka reason likho.\n(API key daalne par live Gemini replies milenge.)`;
+    }
+    state.chat.push({ role: "bot", text: reply });
+    saveState(); renderChat();
+  }
+
+  /* Test Studio */
   function calcSectionSplit(totalQ, totalMin) {
     const secs = cfg.testType === "full" ? FULL_MOCK_SECTIONS : [cfg.subject];
     const base = Math.floor(totalQ / secs.length);
     const rem = totalQ % secs.length;
     const minEach = +(totalMin / secs.length).toFixed(1);
-    return secs.map((name, i) => ({
-      part: String.fromCharCode(65 + i),
-      name,
-      q: base + (i < rem ? 1 : 0),
-      min: minEach
-    }));
+    return secs.map((name, i) => ({ part: String.fromCharCode(65 + i), name, q: base + (i < rem ? 1 : 0), min: minEach }));
   }
-
   function computeEffectiveMinutes(qCount, val, mode) {
-    if (mode === "perq") return Math.max(1, Math.round((qCount * val) / 60));
-    return Math.max(1, val);
-  }
-
-  function saveState() {
-    localStorage.setItem("jarvis_v2", JSON.stringify(state));
-    document.getElementById("histCount").textContent = state.history.length;
-    const today = new Date().toISOString().slice(0,10);
-    const tc = state.history.filter(h => h.date.slice(0,10) === today).length;
-    document.getElementById("todayCount").textContent = `${tc} tests today`;
+    return mode === "perq" ? Math.max(1, Math.round((qCount * val) / 60)) : Math.max(1, val);
   }
 
   function renderBuilder() {
     document.getElementById("testTypeGrid").innerHTML = TEST_TYPES.map(t => `
       <button class="opt-card ${cfg.testType===t.id?'selected':''}" onclick="selectTestType('${t.id}')">
         <div class="ico-box" style="background:${t.bg}; color:${t.color};">${t.ico}</div>
-        <div>
-          <div class="opt-title">${t.name}</div>
-          <div class="opt-desc">${t.desc}</div>
-          <div class="opt-meta">${t.meta}</div>
-        </div>
+        <div><div class="opt-title">${t.name}</div><div class="opt-desc">${t.desc}</div><div class="opt-meta">${t.meta}</div></div>
       </button>
     `).join("");
 
@@ -474,21 +580,27 @@
     document.getElementById("subjectGrid").innerHTML = SUBJECTS.map(s => `
       <button class="opt-card ${cfg.subject===s.id?'selected':''}" onclick="selectSubject('${s.id}')">
         <div class="ico-box" style="background:${s.color}; color:#fff; border-radius:50%;">${s.code}</div>
-        <div>
-          <div class="opt-title">${s.name}</div>
-          <div class="opt-desc">${s.meta}</div>
-        </div>
+        <div><div class="opt-title">${s.name}</div><div class="opt-desc">${s.meta}</div></div>
       </button>
     `).join("");
+
+    const special = document.getElementById("modeSpecialBox");
+    if (cfg.testType === "pyp") {
+      special.classList.remove("hidden");
+      special.innerHTML = `<b>PYP Shift Year:</b> ` + PYP_YEARS.map(y => `<button class="chip ${cfg.pypYear===y?'selected':''}" style="padding:5px 12px;" onclick="setPypYear(${y})">${y}</button>`).join(" ");
+    } else if (cfg.testType === "analyse") {
+      special.classList.remove("hidden");
+      special.innerHTML = `<b>Last 5 Years (2021–2025) Trend Brief:</b><br/>• <b>GK:</b> Polity Articles, Census, Static Awards high weightage.<br/>• <b>Quant:</b> Arithmetic + DI ~65%, Algebra/Trig ~35%.<br/>• <b>Reasoning:</b> Coding-decoding & series speed-heavy.<br/>• <b>English:</b> Cloze test, idioms & active-passive dominant.`;
+    } else {
+      special.classList.add("hidden");
+    }
 
     const qPresets = isFull ? FULL_Q_PRESETS : OTHER_Q_PRESETS;
     document.getElementById("qChips").innerHTML =
       qPresets.map(n => `<button class="chip ${cfg.qCount===n?'selected':''}" onclick="setQ(${n})">${n}</button>`).join("") +
       `<input class="inline-input" type="number" min="4" max="200" placeholder="Custom" onchange="setQ(Number(this.value)||cfg.qCount)" />`;
 
-    document.getElementById("lvlChips").innerHTML =
-      LEVELS.map(l => `<button class="chip ${cfg.level===l?'selected':''}" onclick="setLvl('${l}')">${l}</button>`).join("");
-
+    document.getElementById("lvlChips").innerHTML = LEVELS.map(l => `<button class="chip ${cfg.level===l?'selected':''}" onclick="setLvl('${l}')">${l}</button>`).join("");
     document.getElementById("modeTotalBtn").classList.toggle("active", cfg.timeMode === "total");
     document.getElementById("modePerQBtn").classList.toggle("active", cfg.timeMode === "perq");
 
@@ -501,67 +613,45 @@
     const effMin = computeEffectiveMinutes(cfg.qCount, cfg.timeMin, cfg.timeMode);
     const paceSec = Math.round((effMin * 60) / cfg.qCount);
     const tName = TEST_TYPES.find(t=>t.id===cfg.testType).name;
-
-    document.getElementById("cfgSubHead").textContent = `SSC / Competitive • ${tName}`;
+    document.getElementById("cfgSubHead").textContent = `SSC / Competitive • ${tName}${cfg.testType==='pyp'?' ('+cfg.pypYear+')':''}`;
     document.getElementById("cfgTitle").textContent = showSubj ? cfg.subject : tName;
     document.getElementById("cfgSummary").textContent = `${cfg.qCount} Q • ${effMin} min • ${cfg.level} • ${cfg.qCount*2} marks`;
     document.getElementById("paceLabel").textContent = `${paceSec} s a question`;
 
     if (isFull) {
       const splits = calcSectionSplit(cfg.qCount, effMin);
-      document.getElementById("splitGrid").innerHTML = splits.map(s => `
-        <div class="split-box">
-          <b>Part ${s.part}: ${s.name}</b>
-          <span>${s.q} Q • ~${s.min} min</span>
-        </div>
-      `).join("");
+      document.getElementById("splitGrid").innerHTML = splits.map(s => `<div class="split-box"><b>Part ${s.part}: ${s.name}</b><span>${s.q} Q • ~${s.min} min</span></div>`).join("");
     }
   }
 
-  function selectTestType(id) {
-    cfg.testType = id;
-    const t = TEST_TYPES.find(x=>x.id===id);
-    cfg.qCount = t.defQ;
-    cfg.timeMode = "total";
-    cfg.timeMin = t.defT;
-    renderBuilder();
-  }
+  function selectTestType(id) { cfg.testType = id; const t = TEST_TYPES.find(x=>x.id===id); cfg.qCount = t.defQ; cfg.timeMode = "total"; cfg.timeMin = t.defT; renderBuilder(); }
   function selectSubject(id) { cfg.subject = id; renderBuilder(); }
-  function setQ(n) {
-    cfg.qCount = Math.max(4, Math.min(200, n));
-    if (cfg.testType === "full" && cfg.timeMode === "total") {
-      cfg.timeMin = Math.max(15, Math.round(cfg.qCount * 0.6)); // SSC 100Q -> 60m ratio
-    }
-    renderBuilder();
-  }
+  function setPypYear(y) { cfg.pypYear = y; renderBuilder(); }
+  function setQ(n) { cfg.qCount = Math.max(4, Math.min(200, n)); if (cfg.testType==="full" && cfg.timeMode==="total") cfg.timeMin = Math.max(15, Math.round(cfg.qCount*0.6)); renderBuilder(); }
   function setLvl(l) { cfg.level = l; renderBuilder(); }
-  function setTimeMode(m) {
-    cfg.timeMode = m;
-    cfg.timeMin = m === "perq" ? 36 : (cfg.testType === "full" ? Math.max(15, Math.round(cfg.qCount * 0.6)) : 15);
-    renderBuilder();
-  }
+  function setTimeMode(m) { cfg.timeMode = m; cfg.timeMin = m==="perq" ? 36 : (cfg.testType==="full" ? Math.max(15, Math.round(cfg.qCount*0.6)) : 15); renderBuilder(); }
   function setTime(m) { cfg.timeMin = Math.max(1, Math.min(240, m)); renderBuilder(); }
 
   function fallbackQuestions(splits, count) {
     const bank = {
       Reasoning: [
-        { q: "Find the next number in series: 2, 6, 12, 20, 30, ?", hi: "श्रृंखला में अगली संख्या क्या है: 2, 6, 12, 20, 30, ?", options: ["36","40","42","48"], ans: 2, topic: "Number Series", note: "Differences are +4, +6, +8, +10, +12 → 42." },
-        { q: "If CAT = 24, DOG = 26, then BAT = ?", hi: "यदि CAT = 24, DOG = 26, तो BAT = ?", options: ["21","23","25","27"], ans: 1, topic: "Coding-Decoding", note: "Sum of alphabetical positions: B(2)+A(1)+T(20)=23." }
+        { q: "SSC CGL Tier-I: 12, 20, 32, 48, 68, ?", hi: "SSC CGL Tier-I: 12, 20, 32, 48, 68, ?", options: ["88","92","96","100"], ans: 1, topic: "Series", note: "Diffs: +8, +12, +16, +20, +24 → 92." },
+        { q: "Statement: All pens are inks. Some inks are books. Conclusion: Some pens are books.", hi: "कथन: सभी पेन इंक हैं। कुछ इंक किताबें हैं। निष्कर्ष: कुछ पेन किताबें हैं।", options: ["Only I follows","Only II follows","Neither follows","Both follow"], ans: 2, topic: "Syllogism", note: "No direct link between pens and books." }
       ],
       "General Awareness": [
-        { q: "In which sport did India win its FIRST gold medal at the 1951 Asian Games?", hi: "1951 एशियाई खेलों में भारत ने पहला स्वर्ण पदक किस खेल में जीता?", options: ["Athletics","Swimming","Football","Weightlifting"], ans: 1, topic: "Static GK", note: "Sachin Nag won India's first Asian Games gold in swimming." },
-        { q: "Which Article guarantees Equality before Law?", hi: "कौन सा अनुच्छेद कानून के समक्ष समानता देता है?", options: ["Article 14","Article 17","Article 19","Article 21"], ans: 0, topic: "Polity", note: "Article 14 covers Equality before Law." }
+        { q: "Which Schedule of the Indian Constitution deals with Anti-Defection law?", hi: "भारतीय संविधान की कौन सी अनुसूची दल-बदल कानून से संबंधित है?", options: ["8th","9th","10th","11th"], ans: 2, topic: "Polity", note: "10th Schedule (52nd Amendment, 1985)." },
+        { q: "In which sport did India win its FIRST gold medal at the 1951 Asian Games?", hi: "1951 एशियाई खेलों में भारत ने पहला स्वर्ण किस खेल में जीता?", options: ["Athletics","Swimming","Football","Weightlifting"], ans: 1, topic: "Static GK", note: "Sachin Nag in 100m freestyle swimming." }
       ],
       Maths: [
-        { q: "If A:B = 2:3 and B:C = 4:5, then A:C is:", hi: "यदि A:B = 2:3 और B:C = 4:5, तो A:C है:", options: ["8:15","6:15","2:5","4:15"], ans: 0, topic: "Ratio", note: "(2/3) × (4/5) = 8/15." },
-        { q: "25% of 240 is equal to:", hi: "240 का 25% किसके बराबर है?", options: ["48","50","60","72"], ans: 2, topic: "Percentage", note: "240 / 4 = 60." }
+        { q: "If x + 1/x = 5, find x² + 1/x².", hi: "यदि x + 1/x = 5 है, तो x² + 1/x² ज्ञात करें।", options: ["23","25","27","21"], ans: 0, topic: "Algebra", note: "5² - 2 = 23." },
+        { q: "CI on ₹10,000 for 2 yrs at 10% p.a. is:", hi: "₹10,000 पर 10% वार्षिक दर से 2 वर्ष का चक्रवृद्धि ब्याज:", options: ["₹2,000","₹2,100","₹2,200","₹1,900"], ans: 1, topic: "CI", note: "Effective rate = 21% → ₹2,100." }
       ],
       English: [
-        { q: "Choose the synonym of 'AMBIGUOUS':", hi: "'AMBIGUOUS' का समानार्थी चुनें:", options: ["Clear","Uncertain","Simple","Bright"], ans: 1, topic: "Vocabulary", note: "Ambiguous means unclear or uncertain." },
-        { q: "Spot the error: 'He don't know the answer.'", hi: "त्रुटि पहचानें: 'He don't know the answer.'", options: ["He","don't","know","No error"], ans: 1, topic: "Grammar", note: "Use 'doesn't' with singular 'He'." }
+        { q: "One-word substitution: A government by the wealthy.", hi: "धनिक तंत्र के लिए सही शब्द:", options: ["Oligarchy","Plutocracy","Aristocracy","Bureaucracy"], ans: 1, topic: "Vocab", note: "Plutocracy = rule by wealth." },
+        { q: "Active/Passive: 'They built this bridge in 2020.'", hi: "सही वाच्य चुनें:", options: ["This bridge is built in 2020.","This bridge was built in 2020.","This bridge has been built.","Bridge built in 2020."], ans: 1, topic: "Voice", note: "Simple past → was + V3." }
       ],
       Hindi: [
-        { q: "‘संधि’ के कितने मुख्य भेद होते हैं?", hi: "‘संधि’ के कितने मुख्य भेद होते हैं?", options: ["2","3","4","5"], ans: 1, topic: "Hindi Grammar", note: "स्वर, व्यंजन और विसर्ग संधि।" }
+        { q: "‘अंधे के हाथ बटेर लगना’ मुहावरे का अर्थ है:", hi: "‘अंधे के हाथ बटेर लगना’ मुहावरे का अर्थ है:", options: ["मेहनत से फल मिलना","अनायास मूल्यवान वस्तु मिलना","आँख खराब होना","धोखा खाना"], ans: 1, topic: "मुहावरे", note: "बिना प्रयास के कोई अच्छी चीज़ मिल जाना।" }
       ]
     };
     const out = [];
@@ -577,18 +667,19 @@
 
   async function generateTest() {
     const btn = document.getElementById("genBtn");
-    btn.textContent = "⏳ Generating AI questions...";
-    btn.disabled = true;
-
+    btn.textContent = "⏳ Generating..."; btn.disabled = true;
     const effMin = computeEffectiveMinutes(cfg.qCount, cfg.timeMin, cfg.timeMode);
     const splits = calcSectionSplit(cfg.qCount, effMin);
-    const isFull = cfg.testType === "full";
-    const label = isFull ? "Full Mock (4 Sections)" : (["sectional","chapter","weak"].includes(cfg.testType) ? cfg.subject : TEST_TYPES.find(t=>t.id===cfg.testType).name);
+    const modeObj = TEST_TYPES.find(t=>t.id===cfg.testType);
+    const label = cfg.testType === "full" ? "Full Mock (4 Sections)" :
+      cfg.testType === "pyp" ? `PYP ${cfg.pypYear} Archive` :
+      cfg.testType === "analyse" ? "5-Year PYP Trend Set" :
+      ["sectional","chapter","weak"].includes(cfg.testType) ? cfg.subject : modeObj.name;
 
     try {
       if (state.apiKey && cfg.qCount <= 40) {
         const planStr = splits.map(s => `${s.part}:${s.name}=${s.q}Q`).join(", ");
-        const prompt = `Generate EXACTLY ${cfg.qCount} MCQs for Indian SSC exams (${planStr}), level "${cfg.level}". Return ONLY JSON array: [{"part":"A","section":"Reasoning","q":"...","hi":"...","options":["A","B","C","D"],"ans":0,"topic":"subtopic","note":"short explanation"}]`;
+        const prompt = `Create EXACTLY ${cfg.qCount} exam-grade SSC/HSSC MCQs for "${label}" (${planStr}), difficulty "${cfg.level}". Return ONLY JSON array: [{"part":"A","section":"Reasoning","q":"...","hi":"...","options":["A","B","C","D"],"ans":0,"topic":"subtopic","note":"concise explanation"}]`;
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
           method: "POST", headers: {"Content-Type":"application/json"},
           body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
@@ -603,12 +694,10 @@
       activeQuestions = fallbackQuestions(splits, cfg.qCount);
     }
 
-    btn.textContent = "✦ Generate test";
-    btn.disabled = false;
-
+    btn.textContent = "✦ Generate"; btn.disabled = false;
     const pace = Math.round((effMin * 60) / activeQuestions.length);
     document.getElementById("rTitle").textContent = label;
-    document.getElementById("rSub").textContent = `${TEST_TYPES.find(t=>t.id===cfg.testType).name} • ${cfg.level}`;
+    document.getElementById("rSub").textContent = `${modeObj.name} • ${cfg.level}`;
     document.getElementById("rQ").textContent = activeQuestions.length;
     document.getElementById("rT").textContent = effMin;
     document.getElementById("rM").textContent = activeQuestions.length * 2;
@@ -619,18 +708,13 @@
   }
 
   function startExam() {
-    answers = {}; statuses = {}; qTimeSpent = {};
-    currentIdx = 0; paused = false;
+    answers = {}; statuses = {}; qTimeSpent = {}; currentIdx = 0; paused = false;
     const effMin = computeEffectiveMinutes(cfg.qCount, cfg.timeMin, cfg.timeMode);
     totalSecLeft = effMin * 60;
-
-    document.getElementById("eHeaderTitle").textContent = `AI ${document.getElementById("rTitle").textContent}`;
+    document.getElementById("eHeaderTitle").textContent = document.getElementById("rTitle").textContent;
     document.getElementById("eHeaderSub").textContent = `${state.userName || "Sachin"} • ${new Date().toLocaleDateString()}`;
     document.getElementById("examShell").classList.remove("hidden");
-    renderPartTabs();
-    renderCurrentQuestion();
-    renderPalette();
-    startTimers();
+    renderPartTabs(); renderCurrentQuestion(); renderPalette(); startTimers();
   }
 
   function renderPartTabs() {
@@ -649,9 +733,7 @@
       if (paused) return;
       totalSecLeft--;
       if (totalSecLeft <= 0) { submitExam(); return; }
-      const m = String(Math.floor(totalSecLeft/60)).padStart(2,"0");
-      const s = String(totalSecLeft%60).padStart(2,"0");
-      document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+      document.getElementById("timerDisplay").textContent = `${String(Math.floor(totalSecLeft/60)).padStart(2,"0")}:${String(totalSecLeft%60).padStart(2,"0")}`;
     }, 1000);
     qTimer = setInterval(() => {
       if (paused) return;
@@ -681,17 +763,9 @@
     renderPartTabs();
   }
 
-  function pickOpt(idx) {
-    answers[currentIdx] = idx;
-    statuses[currentIdx] = (statuses[currentIdx]==="marked" || statuses[currentIdx]==="marked-ans") ? "marked-ans" : "answered";
-    renderCurrentQuestion(); renderPalette();
-  }
+  function pickOpt(idx) { answers[currentIdx] = idx; statuses[currentIdx] = (statuses[currentIdx]==="marked" || statuses[currentIdx]==="marked-ans") ? "marked-ans" : "answered"; renderCurrentQuestion(); renderPalette(); }
   function saveAndNext() { if (currentIdx < activeQuestions.length - 1) { currentIdx++; renderCurrentQuestion(); renderPalette(); } }
-  function markAndNext() {
-    statuses[currentIdx] = answers[currentIdx] !== undefined ? "marked-ans" : "marked";
-    if (currentIdx < activeQuestions.length - 1) currentIdx++;
-    renderCurrentQuestion(); renderPalette();
-  }
+  function markAndNext() { statuses[currentIdx] = answers[currentIdx] !== undefined ? "marked-ans" : "marked"; if (currentIdx < activeQuestions.length - 1) currentIdx++; renderCurrentQuestion(); renderPalette(); }
   function renderPalette() {
     let ans=0, mark=0, markAns=0;
     document.getElementById("paletteGrid").innerHTML = activeQuestions.map((_, i) => {
@@ -699,127 +773,93 @@
       if (st==="answered") ans++; if (st==="marked") mark++; if (st==="marked-ans") markAns++;
       return `<button class="p-btn ${st||''} ${i===currentIdx?'current':''}" onclick="jumpQ(${i})">${i+1}</button>`;
     }).join("");
-    document.getElementById("cntAns").textContent = ans;
-    document.getElementById("cntMark").textContent = mark;
-    document.getElementById("cntMarkAns").textContent = markAns;
-    document.getElementById("cntNot").textContent = activeQuestions.length - (ans + mark + markAns);
+    document.getElementById("cntAns").textContent = ans; document.getElementById("cntMark").textContent = mark;
+    document.getElementById("cntMarkAns").textContent = markAns; document.getElementById("cntNot").textContent = activeQuestions.length - (ans + mark + markAns);
   }
   function jumpQ(i) { currentIdx = i; renderCurrentQuestion(); renderPalette(); }
 
   function submitExam() {
     clearInterval(mainTimer); clearInterval(qTimer);
     document.getElementById("examShell").classList.add("hidden");
-
     let right=0, wrong=0, skip=0, totalTime=0;
     const secStats = {}, topicStats = {}, slowQs = [];
     const solutions = activeQuestions.map((item, i) => {
-      const picked = answers[i], t = qTimeSpent[i] || 0;
-      totalTime += t;
+      const picked = answers[i], t = qTimeSpent[i] || 0; totalTime += t;
       const isRight = picked === item.ans;
       if (picked === undefined) skip++; else if (isRight) right++; else wrong++;
       const sec = item.section || cfg.subject;
       if (!secStats[sec]) secStats[sec] = { r:0, w:0, t:0, time:0 };
       secStats[sec].t++; secStats[sec].time += t;
       if (isRight) secStats[sec].r++; else if (picked !== undefined) secStats[sec].w++;
-
       const tp = item.topic || sec;
       if (!topicStats[tp]) topicStats[tp] = { r:0, t:0 };
       topicStats[tp].t++; if (isRight) topicStats[tp].r++;
       if (t >= 40) slowQs.push(`Q${i+1} (${t}s)`);
       return { ...item, picked, isRight, time: t };
     });
-
     const score = (right * 2) - (wrong * 0.5);
     const maxScore = activeQuestions.length * 2;
     const accuracy = (right + wrong) ? Math.round((right / (right + wrong)) * 100) : 0;
     const strong = Object.entries(topicStats).filter(([,v]) => v.r/v.t >= 0.7).map(([k])=>k);
     const weak = Object.entries(topicStats).filter(([,v]) => v.r/v.t < 0.7).map(([k])=>k);
-
-    const record = {
-      id: Date.now(), date: new Date().toISOString(),
-      title: document.getElementById("rTitle").textContent, level: cfg.level,
-      right, wrong, skip, score, maxScore, accuracy, totalTime,
-      secStats, strong, weak, slowQs, solutions
-    };
-    state.history.unshift(record);
-    saveState();
-    showReport(record);
+    const record = { id: Date.now(), date: new Date().toISOString(), title: document.getElementById("rTitle").textContent, level: cfg.level, right, wrong, skip, score, maxScore, accuracy, totalTime, secStats, strong, weak, slowQs, solutions };
+    state.history.unshift(record); saveState(); showReport(record);
   }
 
   function showReport(rec) {
     showView("report");
-    const secRows = Object.entries(rec.secStats || {}).map(([k, v]) => `
-      <div class="split-box"><b>${k}</b><span>Right ${v.r}/${v.t} • Wrong ${v.w} • ${v.time}s</span></div>
-    `).join("");
+    const secRows = Object.entries(rec.secStats || {}).map(([k, v]) => `<div class="split-box"><b>${k}</b><span>Right ${v.r}/${v.t} • Wrong ${v.w} • ${v.time}s</span></div>`).join("");
     document.getElementById("reportContainer").innerHTML = `
-      <div class="step-head">
-        <div>
-          <div class="step-title">📈 Performance Report — ${rec.title}</div>
-          <div class="muted">${new Date(rec.date).toLocaleString()} • Level: ${rec.level}</div>
-        </div>
-        <button class="pill-btn" onclick="showView('history')">All My Tests</button>
-      </div>
+      <div class="step-head"><div><div class="step-title">📈 ${rec.title}</div><div class="muted">${new Date(rec.date).toLocaleString()} • ${rec.level}</div></div><button class="pill-btn" onclick="showView('history')">My Tests</button></div>
       <div class="kpi-grid">
         <div class="kpi"><b>${rec.score} / ${rec.maxScore}</b><span>Score</span></div>
         <div class="kpi"><b>${rec.accuracy}%</b><span>Accuracy</span></div>
         <div class="kpi"><b style="color:var(--green);">${rec.right}</b><span>Correct</span></div>
         <div class="kpi"><b style="color:var(--red);">${rec.wrong}</b><span>Wrong</span></div>
         <div class="kpi"><b>${rec.skip}</b><span>Skipped</span></div>
-        <div class="kpi"><b>${rec.totalTime}s</b><span>Time Taken</span></div>
+        <div class="kpi"><b>${rec.totalTime}s</b><span>Time</span></div>
       </div>
       <div class="split-grid">${secRows}</div>
       <div style="margin-bottom:14px;">
-        <b>Strong Topics:</b> ${rec.strong.length ? rec.strong.map(t=>`<span class="tag strong">${t}</span>`).join("") : '<span class="muted">Keep practicing</span>'}<br/>
-        <b>Weak Topics:</b> ${rec.weak.length ? rec.weak.map(t=>`<span class="tag weak">${t}</span>`).join("") : '<span class="muted">None</span>'}<br/>
-        <b>Time-Taking Qs (≥40s):</b> ${rec.slowQs.length ? rec.slowQs.map(t=>`<span class="tag slow">${t}</span>`).join("") : '<span class="muted">Great speed!</span>'}
+        <b>Strong:</b> ${rec.strong.length ? rec.strong.map(t=>`<span class="tag strong">${t}</span>`).join("") : '<span class="muted">-</span>'}<br/>
+        <b>Weak:</b> ${rec.weak.length ? rec.weak.map(t=>`<span class="tag weak">${t}</span>`).join("") : '<span class="muted">-</span>'}<br/>
+        <b>Slow (≥40s):</b> ${rec.slowQs.length ? rec.slowQs.map(t=>`<span class="tag slow">${t}</span>`).join("") : '<span class="muted">Good</span>'}
       </div>
-      <h3>Solutions & Teacher Notes</h3>
-      ${rec.solutions.map((s,i)=>`
-        <div class="sol-item ${s.isRight?'right':'wrong'}">
-          <b>Q${i+1} [${s.section}] (${s.topic} • ${s.time}s):</b> ${s.q}<br/>
-          <span class="muted">Your answer: <b>${s.picked!==undefined?s.options[s.picked]:'Skipped'}</b> • Correct: <b style="color:var(--green);">${s.options[s.ans]}</b></span>
-          <div style="margin-top:4px; font-size:13px;">💡 <i>${s.note}</i></div>
-        </div>
-      `).join("")}
+      ${rec.solutions.map((s,i)=>`<div class="sol-item ${s.isRight?'right':'wrong'}"><b>Q${i+1} [${s.section}] (${s.topic} • ${s.time}s):</b> ${s.q}<br/><span class="muted">Your: <b>${s.picked!==undefined?s.options[s.picked]:'Skip'}</b> • Ans: <b style="color:var(--green);">${s.options[s.ans]}</b></span><div style="margin-top:4px; font-size:13px;">💡 <i>${s.note}</i></div></div>`).join("")}
     `;
   }
 
   function renderHistory() {
     const el = document.getElementById("historyList");
-    if (!state.history.length) { el.innerHTML = `<div class="muted">Abhi tak koi test attempt nahi hua hai.</div>`; return; }
+    if (!state.history.length) { el.innerHTML = `<div class="muted">No tests yet.</div>`; return; }
     el.innerHTML = state.history.map(h => `
       <div class="hist-item">
-        <div>
-          <div style="font-weight:700;">${h.title} (${h.level})</div>
-          <div class="muted">${new Date(h.date).toLocaleString()} • Time: ${h.totalTime}s</div>
-          <div style="margin-top:4px; font-size:12.5px;">Score: <b>${h.score}/${h.maxScore}</b> • Accuracy: <b>${h.accuracy}%</b> • Right: <b style="color:var(--green);">${h.right}</b> • Wrong: <b style="color:var(--red);">${h.wrong}</b></div>
-        </div>
-        <button class="pill-btn active" onclick="openHistoryReport(${h.id})">View Report</button>
+        <div><div style="font-weight:700;">${h.title} (${h.level})</div><div class="muted">${new Date(h.date).toLocaleString()} • ${h.totalTime}s</div><div style="margin-top:4px; font-size:12.5px;">Score: <b>${h.score}/${h.maxScore}</b> • Acc: <b>${h.accuracy}%</b> • R: <b style="color:var(--green);">${h.right}</b> • W: <b style="color:var(--red);">${h.wrong}</b></div></div>
+        <button class="pill-btn active" onclick="openHistoryReport(${h.id})">Report</button>
       </div>
     `).join("");
   }
   function openHistoryReport(id) { const rec = state.history.find(h=>h.id===id); if (rec) showReport(rec); }
-  function clearHistory() { if (confirm("Saari saved test reports delete karni hain?")) { state.history=[]; saveState(); renderHistory(); } }
+  function clearHistory() { if (confirm("Delete all reports?")) { state.history=[]; saveState(); renderHistory(); } }
+
   function showView(v) {
+    document.getElementById("viewHome").classList.toggle("hidden", v!=="home");
     document.getElementById("viewBuild").classList.toggle("hidden", v!=="build");
     document.getElementById("viewHistory").classList.toggle("hidden", v!=="history");
     document.getElementById("viewReport").classList.toggle("hidden", v!=="report");
+    document.getElementById("homeBtn").classList.toggle("active", v==="home");
     document.getElementById("tabBuild").classList.toggle("active", v==="build");
     document.getElementById("tabHistory").classList.toggle("active", v==="history");
     if (v==="history") renderHistory();
-  }
-  function openSettings() {
-    document.getElementById("apiKeyInput").value = state.apiKey || "";
-    document.getElementById("userNameInput").value = state.userName || "Sachin";
-    document.getElementById("settingsModal").classList.remove("hidden");
-  }
-  function saveSettings() {
-    state.apiKey = document.getElementById("apiKeyInput").value.trim();
-    state.userName = document.getElementById("userNameInput").value.trim() || "Sachin";
-    saveState(); document.getElementById("settingsModal").classList.add("hidden");
+    if (v==="home") renderChat();
   }
 
+  function openSettings() { document.getElementById("apiKeyInput").value = state.apiKey || ""; document.getElementById("userNameInput").value = state.userName || "Sachin"; document.getElementById("settingsModal").classList.remove("hidden"); }
+  function saveSettings() { state.apiKey = document.getElementById("apiKeyInput").value.trim(); state.userName = document.getElementById("userNameInput").value.trim() || "Sachin"; saveState(); document.getElementById("settingsModal").classList.add("hidden"); }
+
+  applyNight();
   saveState();
+  renderChat();
   renderBuilder();
 </script>
 </body>
