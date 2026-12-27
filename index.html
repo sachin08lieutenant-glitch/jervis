@@ -3,135 +3,720 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Study Jarvis</title>
+  <title>Study Jarvis — AI Mock Test Studio</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 24px auto; padding: 0 16px; background: #0f172a; color: #e2e8f0; }
-    .card { background: #1e293b; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
-    input, button { width: 100%; padding: 10px; margin-top: 8px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; box-sizing: border-box; }
-    button { background: #2563eb; border: none; font-weight: 600; cursor: pointer; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .q { border-top: 1px solid #334155; padding-top: 12px; margin-top: 12px; }
-    pre { white-space: pre-wrap; background: #020617; padding: 12px; border-radius: 8px; }
+    :root {
+      --primary: #5b3df5;
+      --primary-dark: #4328c9;
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --green: #16a34a;
+      --red: #dc2626;
+      --blue: #2e2ab8;
+      --amber: #d97706;
+    }
+    * { box-sizing: border-box; font-family: Inter, system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    button { cursor: pointer; font-family: inherit; }
+
+    /* Top Navbar */
+    .topbar {
+      background: #fff; border-bottom: 1px solid var(--border);
+      padding: 12px 24px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 50%; background: var(--primary);
+      color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 18px;
+    }
+    .brand-title { font-weight: 700; font-size: 16px; line-height: 1.1; }
+    .brand-sub { font-size: 12px; color: #16a34a; display: flex; align-items: center; gap: 5px; }
+    .nav-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill-btn {
+      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: #f3f4f6; color: #374151; font-weight: 600; font-size: 13px;
+    }
+    .pill-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Container */
+    .container { max-width: 980px; margin: 24px auto; padding: 0 16px 60px; }
+    .section-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(17,24,39,0.03);
+    }
+    .step-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .step-title { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; }
+    .step-num {
+      width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: #fff;
+      display: grid; place-items: center; font-size: 14px; font-weight: 700;
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+
+    /* Grids */
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .opt-card {
+      border: 1.5px solid var(--border); border-radius: 14px; padding: 14px; background: #fff;
+      display: flex; align-items: flex-start; gap: 12px; text-align: left; transition: 0.15s;
+    }
+    .opt-card:hover { border-color: #a5b4fc; background: #fafafe; }
+    .opt-card.selected { border-color: var(--primary); background: #f5f3ff; box-shadow: 0 0 0 1px var(--primary); }
+    .ico-box {
+      width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+      font-weight: 800; font-size: 13px; flex-shrink: 0;
+    }
+    .opt-title { font-weight: 700; font-size: 15px; margin-bottom: 3px; }
+    .opt-desc { font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
+    .opt-meta { font-size: 12px; font-weight: 700; color: var(--primary-dark); }
+
+    /* Config Builder Card */
+    .builder-card { border-radius: 18px; overflow: hidden; border: 1px solid var(--border); background: #fff; }
+    .builder-head {
+      background: linear-gradient(135deg, #4328c9, #6d4aff); color: #fff;
+      padding: 18px 20px; display: flex; justify-content: space-between; align-items: flex-start;
+    }
+    .builder-body { padding: 18px 20px; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 16px; align-items: center; }
+    .chip {
+      padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border);
+      background: #fff; font-weight: 600; font-size: 13px; color: #374151;
+    }
+    .chip.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .inline-input {
+      width: 82px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 999px;
+      font-size: 13px; outline: none;
+    }
+    .primary-btn {
+      width: 100%; padding: 13px; border-radius: 12px; border: none;
+      background: linear-gradient(90deg, #4f35e8, #6d4aff); color: #fff;
+      font-size: 15px; font-weight: 700;
+    }
+    .primary-btn:hover { opacity: 0.95; }
+    .secondary-btn {
+      padding: 12px 22px; border-radius: 12px; border: 1px solid var(--border);
+      background: #fff; font-weight: 600; font-size: 14px; color: #374151;
+    }
+
+    /* Start Popup Card */
+    .summary-stats { display: flex; gap: 10px; flex-wrap: wrap; }
+    .stat-pill {
+      background: rgba(255,255,255,0.16); padding: 8px 12px; border-radius: 10px;
+      font-size: 12px; min-width: 72px; text-align: center;
+    }
+    .stat-pill b { display: block; font-size: 16px; }
+    .diff-bar { display: flex; height: 6px; border-radius: 999px; overflow: hidden; margin: 10px 0 14px; background: #e5e7eb; }
+    .plan-list { margin: 0; padding-left: 18px; color: #374151; font-size: 13.5px; line-height: 1.7; }
+
+    /* Exam Interface */
+    .exam-shell { position: fixed; inset: 0; background: #fff; z-index: 50; display: flex; flex-direction: column; }
+    .exam-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 16px; border-bottom: 1px solid var(--border); gap: 10px; flex-wrap: wrap;
+    }
+    .exam-title { text-align: center; }
+    .exam-title b { font-size: 15px; }
+    .exam-title div { font-size: 12px; color: var(--muted); }
+    .timer-box { font-size: 18px; font-weight: 800; color: var(--blue); font-variant-numeric: tabular-nums; }
+    .exam-subbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 16px; border-bottom: 1px solid var(--border); background: #f9fafb; flex-wrap: wrap; gap: 8px;
+    }
+    .part-tab { background: var(--green); color: #fff; padding: 6px 14px; border-radius: 6px; font-weight: 700; font-size: 13px; }
+    .exam-main { flex: 1; display: grid; grid-template-columns: 1fr 270px; overflow: hidden; }
+    @media (max-width: 800px) { .exam-main { grid-template-columns: 1fr; overflow-y: auto; } .palette-panel { border-left: none; border-top: 1px solid var(--border); } }
+    .q-area { padding: 20px 24px; overflow-y: auto; }
+    .q-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 16px; flex-wrap: wrap; gap: 8px; }
+    .q-meta { display: flex; gap: 8px; align-items: center; font-size: 12.5px; color: var(--muted); }
+    .mark-badge { background: #dcfce7; color: #15803d; padding: 3px 8px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+    .q-text { font-size: 16px; font-weight: 500; line-height: 1.5; margin-bottom: 18px; }
+    .opt-radio {
+      display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+      border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; cursor: pointer;
+    }
+    .opt-radio:hover { background: #f9fafb; }
+    .opt-radio.checked { border-color: var(--primary); background: #f5f3ff; }
+
+    .palette-panel { border-left: 1px solid var(--border); padding: 14px; overflow-y: auto; background: #fcfcfd; }
+    .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 12px 0 18px; }
+    .p-btn {
+      height: 36px; border-radius: 8px; border: none; font-weight: 700; font-size: 12.5px;
+      background: #2e2ab8; color: #fff;
+    }
+    .p-btn.current { outline: 2px solid #000; outline-offset: 2px; }
+    .p-btn.answered { background: var(--green); }
+    .p-btn.marked { background: var(--red); }
+    .p-btn.marked-ans { background: var(--amber); }
+    .analysis-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 0; font-size: 13px; border-bottom: 1px dashed var(--border);
+    }
+    .cnt-pill { min-width: 30px; text-align: center; padding: 2px 8px; border-radius: 999px; color: #fff; font-weight: 700; font-size: 12px; }
+
+    /* Report & History */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi { background: #f9fafb; border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }
+    .kpi b { display: block; font-size: 22px; color: var(--primary-dark); }
+    .kpi span { font-size: 12px; color: var(--muted); }
+    .tag { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; margin: 3px 4px 3px 0; }
+    .tag.weak { background: #fee2e2; color: #b91c1c; }
+    .tag.strong { background: #dcfce7; color: #15803d; }
+    .tag.slow { background: #fef3c7; color: #92400e; }
+    .sol-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+    .sol-item.right { border-left: 4px solid var(--green); }
+    .sol-item.wrong { border-left: 4px solid var(--red); }
+    .hist-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 10px; flex-wrap: wrap;
+    }
+
+    /* Modal */
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: grid; place-items: center; z-index: 60; padding: 16px; }
+    .modal-box { background: #fff; border-radius: 16px; max-width: 440px; width: 100%; padding: 20px; }
+    .modal-box input { width: 100%; padding: 10px; margin: 6px 0 12px; border: 1px solid var(--border); border-radius: 8px; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <h1>Personal Study Jarvis</h1>
 
-  <div class="card">
-    <h3>1. Setup</h3>
-    <input id="apiKey" type="password" placeholder="Gemini API Key (optional)" />
-    <div class="row">
-      <input id="examName" placeholder="Exam (e.g. SSC / HSSC)" value="Competitive Exam" />
-      <input id="examDate" type="date" />
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">✦</div>
+      <div>
+        <div class="brand-title">Study Jarvis</div>
+        <div class="brand-sub">● AI Test Assistant</div>
+      </div>
     </div>
-    <button onclick="saveConfig()">Save Setup</button>
-  </div>
+    <div class="nav-actions">
+      <button class="pill-btn active" id="tabBuild" onclick="showView('build')">+ Build Test</button>
+      <button class="pill-btn" id="tabHistory" onclick="showView('history')">My Tests (<span id="histCount">0</span>)</button>
+      <button class="pill-btn" onclick="openSettings()">⚙ API Setup</button>
+    </div>
+  </header>
 
-  <div class="card">
-    <h3>2. Mock Test</h3>
-    <input id="topic" placeholder="Topic (e.g. Polity, Ratio)" value="Indian Polity" />
-    <button onclick="generateTest()">Generate 3 Questions</button>
-    <div id="quizBox"></div>
-    <button id="submitBtn" style="display:none; background:#16a34a;" onclick="evaluateTest()">Submit & Analyze</button>
-  </div>
+  <!-- BUILDER VIEW -->
+  <main class="container" id="viewBuild">
+    <!-- Step 1: Test Type -->
+    <div class="section-card">
+      <div class="step-head">
+        <div class="step-title"><span class="step-num">1</span> Pick a test type</div>
+        <span class="muted">6 types</span>
+      </div>
+      <div class="grid-3" id="testTypeGrid"></div>
+    </div>
 
-  <div class="card">
-    <h3>3. Report, Notes & Strategy</h3>
-    <pre id="report">Abhi koi test submit nahi hua hai.</pre>
-  </div>
+    <!-- Step 2: Section Picker -->
+    <div class="section-card" id="sectionBox">
+      <div class="step-head">
+        <div class="step-title"><span class="step-num">2</span> Pick a subject / section</div>
+        <span class="muted">SSC + Hindi (5 subjects)</span>
+      </div>
+      <div class="grid-3" id="subjectGrid"></div>
+    </div>
 
-  <script>
-    let currentQuestions = [];
-    const state = JSON.parse(localStorage.getItem("jarvis_state") || '{"history":[]}');
-
-    function saveConfig() {
-      state.apiKey = document.getElementById("apiKey").value.trim();
-      state.examName = document.getElementById("examName").value.trim();
-      state.examDate = document.getElementById("examDate").value;
-      localStorage.setItem("jarvis_state", JSON.stringify(state));
-      alert("Saved!");
-    }
-
-    async function generateTest() {
-      const topic = document.getElementById("topic").value.trim() || "General Studies";
-      if (state.apiKey) {
-        try {
-          const res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: [{
-                  parts: [{
-                    text: `Return ONLY valid JSON array of 3 MCQs on "${topic}" for ${state.examName || "Indian govt exams"}. Format: [{"q":"","options":["A","B","C","D"],"ans":0,"note":"short note"}]`
-                  }]
-                }]
-              })
-            }
-          );
-          const data = await res.json();
-          const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
-          currentQuestions = JSON.parse(raw.replace(/```json|```/g, "").trim());
-          renderQuiz(topic);
-          return;
-        } catch (e) {}
-      }
-      currentQuestions = [
-        { q: `${topic}: Key concept check #1?`, options: ["A", "B", "C", "D"], ans: 0, note: `Revise core rules of ${topic}.` },
-        { q: `${topic}: PYQ pattern #2?`, options: ["A", "B", "C", "D"], ans: 1, note: `Check exceptions first.` },
-        { q: `${topic}: Quick revision #3?`, options: ["A", "B", "C", "D"], ans: 2, note: `Make 3-line short notes.` }
-      ];
-      renderQuiz(topic);
-    }
-
-    function renderQuiz(topic) {
-      document.getElementById("quizBox").innerHTML = currentQuestions.map((item, i) => `
-        <div class="q">
-          <b>Q${i + 1} (${topic}):</b> ${item.q}
-          ${item.options.map((opt, idx) => `
-            <label style="display:block; margin-top:4px;">
-              <input type="radio" name="q${i}" value="${idx}" style="width:auto;" /> ${opt}
-            </label>
-          `).join("")}
+    <!-- Step 3: Config Card -->
+    <div class="builder-card">
+      <div class="builder-head">
+        <div>
+          <div style="font-size:12px; opacity:0.9;" id="cfgSubHead">SSC / Competitive • Sectional</div>
+          <div style="font-size:22px; font-weight:800; margin:4px 0;" id="cfgTitle">General Awareness</div>
+          <div style="font-size:13px; opacity:0.9;" id="cfgSummary">25 Q • 15 min • Mixed • 50 marks</div>
         </div>
-      `).join("");
-      document.getElementById("submitBtn").style.display = "block";
+        <div style="font-size:12px; background:rgba(255,255,255,0.18); padding:5px 10px; border-radius:999px;" id="todayCount">0 tests today</div>
+      </div>
+      <div class="builder-body">
+        <div class="muted">+2 for right • −0.50 for wrong • target pace: <b id="paceLabel">36 s/Q</b></div>
+        <div style="margin-top:14px; font-weight:600; font-size:13.5px;">Questions</div>
+        <div class="chip-row" id="qChips"></div>
+
+        <div style="font-weight:600; font-size:13.5px;">Level</div>
+        <div class="chip-row" id="lvlChips"></div>
+
+        <div style="font-weight:600; font-size:13.5px; display:flex; justify-content:space-between;">
+          <span>Time (minutes)</span>
+          <span class="muted">Total</span>
+        </div>
+        <div class="chip-row" id="timeChips"></div>
+
+        <button class="primary-btn" id="genBtn" onclick="generateTest()">✦ Generate test</button>
+      </div>
+    </div>
+
+    <!-- Step 4: Ready / Start Popup Card -->
+    <div class="builder-card hidden" id="readyCard" style="margin-top:20px;">
+      <div class="builder-head">
+        <div>
+          <div style="font-size:20px; font-weight:800;" id="rTitle">General Awareness</div>
+          <div style="font-size:13px; opacity:0.9;" id="rSub">Sectional • Mixed</div>
+        </div>
+        <div class="summary-stats">
+          <div class="stat-pill"><b id="rQ">25</b>Questions</div>
+          <div class="stat-pill"><b id="rT">15</b>Minutes</div>
+          <div class="stat-pill"><b id="rM">50</b>Marks</div>
+          <div class="stat-pill"><b>-0.50</b>Negative</div>
+        </div>
+      </div>
+      <div class="builder-body">
+        <div class="muted"><b>DIFFICULTY MIX:</b> <span id="rDiffText">Easy • Medium • Hard</span></div>
+        <div class="diff-bar">
+          <div id="barE" style="background:#06b6d4; width:20%;"></div>
+          <div id="barM" style="background:#6d4aff; width:45%;"></div>
+          <div id="barH" style="background:#1e1b4b; width:35%;"></div>
+        </div>
+        <div style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:6px;">ATTEMPT PLAN</div>
+        <ol class="plan-list">
+          <li>Pace: <b id="rPace">36 s</b> per question.</li>
+          <li>Avoid blind guessing (−0.50 negative marking).</li>
+          <li>Solutions, weak points & teacher notes open immediately after submit.</li>
+        </ol>
+        <div style="display:flex; gap:10px; margin-top:16px;">
+          <button class="primary-btn" onclick="startExam()">▶ Start test</button>
+          <button class="secondary-btn" onclick="document.getElementById('readyCard').classList.add('hidden')">Discard</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- MY TESTS HISTORY VIEW -->
+  <main class="container hidden" id="viewHistory">
+    <div class="section-card">
+      <div class="step-head">
+        <div class="step-title">📊 My Tests (Date-wise Reports)</div>
+        <button class="pill-btn" onclick="clearHistory()">Clear All</button>
+      </div>
+      <div id="historyList"></div>
+    </div>
+  </main>
+
+  <!-- REPORT VIEW -->
+  <main class="container hidden" id="viewReport">
+    <div class="section-card" id="reportContainer"></div>
+  </main>
+
+  <!-- EXAM INTERFACE -->
+  <div class="exam-shell hidden" id="examShell">
+    <div class="exam-top">
+      <div style="display:flex; gap:6px;">
+        <button class="pill-btn" onclick="zoomText(1)">Zoom (+)</button>
+        <button class="pill-btn" onclick="zoomText(-1)">Zoom (-)</button>
+      </div>
+      <div class="exam-title">
+        <b id="eHeaderTitle">AI Mock Test</b>
+        <div id="eHeaderSub">Study Jarvis • Live Mode</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div style="text-align:right;">
+          <div style="font-size:10px; color:var(--muted);">Time Left</div>
+          <div class="timer-box" id="timerDisplay">15:00</div>
+        </div>
+        <button class="pill-btn" id="pauseBtn" onclick="togglePause()">Pause</button>
+        <button class="pill-btn" onclick="toggleFullScreen()">Full Screen</button>
+      </div>
+    </div>
+
+    <div class="exam-subbar">
+      <div class="part-tab" id="ePartLabel">Part A</div>
+      <div style="display:flex; gap:8px;">
+        <button class="pill-btn" style="background:var(--primary); color:#fff; border:none;" onclick="markAndNext()">Mark For Review</button>
+        <button class="pill-btn" style="background:#2e2ab8; color:#fff; border:none;" onclick="saveAndNext()">Save & Next</button>
+      </div>
+      <button class="pill-btn" style="border-color:var(--green); color:var(--green); background:#fff;" onclick="submitExam()">Submit Test</button>
+    </div>
+
+    <div class="exam-main">
+      <div class="q-area">
+        <div class="q-head">
+          <b id="qNumLabel">Question No. 1</b>
+          <div class="q-meta">
+            <span>⏱ <b id="qTimerLabel">00:00</b></span>
+            <span class="mark-badge">+2 / -0.5</span>
+            <select id="langToggle" onchange="renderCurrentQuestion()" style="border:1px solid var(--border); border-radius:6px; padding:3px 6px;">
+              <option value="en">EN</option>
+              <option value="hi">HI</option>
+            </select>
+          </div>
+        </div>
+        <div class="q-text" id="qText"></div>
+        <div id="qOptions"></div>
+      </div>
+
+      <aside class="palette-panel">
+        <div style="font-weight:700; font-size:14px; text-align:center;" id="paletteTitle">Part - A</div>
+        <div class="palette-grid" id="paletteGrid"></div>
+        <div style="background:#f3f4f6; padding:10px; border-radius:10px;">
+          <div style="font-weight:700; text-align:center; margin-bottom:6px; font-size:13px;">Analysis</div>
+          <div class="analysis-row"><span>Answered</span><span class="cnt-pill" style="background:var(--green);" id="cntAns">0</span></div>
+          <div class="analysis-row"><span>Not Answered</span><span class="cnt-pill" style="background:#2e2ab8;" id="cntNot">0</span></div>
+          <div class="analysis-row"><span>Marked</span><span class="cnt-pill" style="background:var(--red);" id="cntMark">0</span></div>
+          <div class="analysis-row"><span>Marked & Answered</span><span class="cnt-pill" style="background:var(--amber);" id="cntMarkAns">0</span></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-bg hidden" id="settingsModal">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">⚙ Jarvis API Setup</h3>
+      <label class="muted">Gemini API Key (Google AI Studio se — real AI tests ke liye)</label>
+      <input id="apiKeyInput" type="password" placeholder="AIza..." />
+      <label class="muted">Aapka Naam (Test header mein dikhega)</label>
+      <input id="userNameInput" type="text" placeholder="Sachin" />
+      <div style="display:flex; gap:8px;">
+        <button class="primary-btn" onclick="saveSettings()">Save</button>
+        <button class="secondary-btn" onclick="document.getElementById('settingsModal').classList.add('hidden')">Close</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const TEST_TYPES = [
+    { id: "full", name: "Full Mock", desc: "Exact exam pattern", meta: "100 Q • 60 min", bg: "#eef2ff", color: "#4338ca", ico: "FM", defQ: 25, defT: 15 },
+    { id: "sectional", name: "Sectional", desc: "One full section", meta: "25 Q • 15 min each", bg: "#ecfeff", color: "#0f766e", ico: "SC", defQ: 25, defT: 15 },
+    { id: "chapter", name: "Chapter Test", desc: "One or more chapters", meta: "10 Q a chapter", bg: "#fdf4ff", color: "#a21caf", ico: "CT", defQ: 10, defT: 8 },
+    { id: "pyp", name: "Previous Year Papers", desc: "Real exam papers, by year", meta: "SSC / HSSC trend", bg: "#ecfdf5", color: "#047857", ico: "PY", defQ: 20, defT: 15 },
+    { id: "weak", name: "Weak Chapters", desc: "Fresh Qs on weak topics", meta: "Auto-picked", bg: "#fef2f2", color: "#dc2626", ico: "WK", defQ: 10, defT: 8 },
+    { id: "analyse", name: "Analyse Last 5 Years PYP", desc: "New mock from PYP trend", meta: "Smart mix", bg: "#fffbeb", color: "#d97706", ico: "5Y", defQ: 25, defT: 15 },
+  ];
+
+  const SUBJECTS = [
+    { id: "Reasoning", code: "GI", name: "General Intelligence & Reasoning", meta: "25 Q • 15 min", color: "#5b3df5" },
+    { id: "General Awareness", code: "GA", name: "General Awareness", meta: "25 Q • 15 min", color: "#0d9488" },
+    { id: "Maths", code: "QA", name: "Quantitative Aptitude (Maths)", meta: "25 Q • 15 min", color: "#ea580c" },
+    { id: "English", code: "EC", name: "English Comprehension", meta: "25 Q • 15 min", color: "#dc2626" },
+    { id: "Hindi", code: "HI", name: "Hindi (हिन्दी व्याकरण)", meta: "25 Q • 15 min", color: "#2563eb" },
+  ];
+
+  const Q_COUNTS = [5, 10, 15, 20, 25];
+  const LEVELS = ["Mixed", "Easy", "Medium", "Hard"];
+  const TIMES = [8, 11, 15, 25, 30];
+
+  const state = JSON.parse(localStorage.getItem("jarvis_v2") || '{"apiKey":"","userName":"Sachin","history":[]}');
+  let cfg = { testType: "sectional", subject: "General Awareness", qCount: 10, level: "Mixed", timeMin: 8 };
+  let activeQuestions = [];
+  let answers = {}; // idx -> option index
+  let statuses = {}; // idx -> 'answered' | 'marked' | 'marked-ans'
+  let qTimeSpent = {}; // idx -> seconds
+  let currentIdx = 0;
+  let totalSecLeft = 0;
+  let mainTimer = null, qTimer = null;
+  let paused = false;
+  let fontSize = 16;
+
+  function saveState() {
+    localStorage.setItem("jarvis_v2", JSON.stringify(state));
+    document.getElementById("histCount").textContent = state.history.length;
+    const today = new Date().toISOString().slice(0,10);
+    const tc = state.history.filter(h => h.date.slice(0,10) === today).length;
+    document.getElementById("todayCount").textContent = `${tc} tests today`;
+  }
+
+  function renderBuilder() {
+    document.getElementById("testTypeGrid").innerHTML = TEST_TYPES.map(t => `
+      <button class="opt-card ${cfg.testType===t.id?'selected':''}" onclick="selectTestType('${t.id}')">
+        <div class="ico-box" style="background:${t.bg}; color:${t.color};">${t.ico}</div>
+        <div>
+          <div class="opt-title">${t.name}</div>
+          <div class="opt-desc">${t.desc}</div>
+          <div class="opt-meta">${t.meta}</div>
+        </div>
+      </button>
+    `).join("");
+
+    const showSubj = ["sectional","chapter","weak"].includes(cfg.testType);
+    document.getElementById("sectionBox").classList.toggle("hidden", !showSubj);
+
+    document.getElementById("subjectGrid").innerHTML = SUBJECTS.map(s => `
+      <button class="opt-card ${cfg.subject===s.id?'selected':''}" onclick="selectSubject('${s.id}')">
+        <div class="ico-box" style="background:${s.color}; color:#fff; border-radius:50%;">${s.code}</div>
+        <div>
+          <div class="opt-title">${s.name}</div>
+          <div class="opt-desc">${s.meta}</div>
+        </div>
+      </button>
+    `).join("");
+
+    document.getElementById("qChips").innerHTML =
+      Q_COUNTS.map(n => `<button class="chip ${cfg.qCount===n?'selected':''}" onclick="setQ(${n})">${n}</button>`).join("") +
+      `<input class="inline-input" type="number" min="1" max="100" placeholder="Custom" onchange="setQ(Number(this.value)||10)" />`;
+
+    document.getElementById("lvlChips").innerHTML =
+      LEVELS.map(l => `<button class="chip ${cfg.level===l?'selected':''}" onclick="setLvl('${l}')">${l}</button>`).join("");
+
+    document.getElementById("timeChips").innerHTML =
+      TIMES.map(m => `<button class="chip ${cfg.timeMin===m?'selected':''}" onclick="setTime(${m})">${m}</button>`).join("") +
+      `<input class="inline-input" type="number" min="1" max="180" placeholder="Custom" onchange="setTime(Number(this.value)||10)" /> min`;
+
+    const tName = TEST_TYPES.find(t=>t.id===cfg.testType).name;
+    document.getElementById("cfgSubHead").textContent = `SSC / Competitive • ${tName}`;
+    document.getElementById("cfgTitle").textContent = showSubj ? cfg.subject : tName;
+    document.getElementById("cfgSummary").textContent = `${cfg.qCount} Q • ${cfg.timeMin} min • ${cfg.level} • ${cfg.qCount*2} marks`;
+    document.getElementById("paceLabel").textContent = `${Math.round((cfg.timeMin*60)/cfg.qCount)} s/Q`;
+  }
+
+  function selectTestType(id) { cfg.testType = id; const t = TEST_TYPES.find(x=>x.id===id); cfg.qCount = t.defQ; cfg.timeMin = t.defT; renderBuilder(); }
+  function selectSubject(id) { cfg.subject = id; renderBuilder(); }
+  function setQ(n) { cfg.qCount = Math.max(1, Math.min(100, n)); renderBuilder(); }
+  function setLvl(l) { cfg.level = l; renderBuilder(); }
+  function setTime(m) { cfg.timeMin = Math.max(1, Math.min(180, m)); renderBuilder(); }
+
+  function fallbackQuestions(topic, count) {
+    const bank = [
+      { q: "In which sport did India win its FIRST gold medal at the 1951 Asian Games?", hi: "1951 एशियाई खेलों में भारत ने अपना पहला स्वर्ण पदक किस खेल में जीता था?", options: ["Athletics","Swimming","Football","Weightlifting"], ans: 1, topic: "Static GK", note: "Sachin Nag won India's first Asian Games gold in 100m freestyle swimming (1951)." },
+      { q: "Which Article of the Indian Constitution deals with Equality before Law?", hi: "भारतीय संविधान का कौन सा अनुच्छेद कानून के समक्ष समानता से संबंधित है?", options: ["Article 14","Article 17","Article 19","Article 21"], ans: 0, topic: "Polity", note: "Article 14 guarantees equality before law & equal protection of laws." },
+      { q: "If A:B = 2:3 and B:C = 4:5, then A:C is:", hi: "यदि A:B = 2:3 और B:C = 4:5 है, तो A:C क्या होगा?", options: ["8:15","6:15","2:5","4:15"], ans: 0, topic: "Ratio", note: "Multiply (2/3) × (4/5) = 8/15." },
+      { q: "Choose the synonym of 'AMBIGUOUS':", hi: "'AMBIGUOUS' का समानार्थी शब्द चुनें:", options: ["Clear","Uncertain","Simple","Bright"], ans: 1, topic: "Vocabulary", note: "Ambiguous means open to more than one interpretation / uncertain." },
+      { q: "‘संधि’ के कितने मुख्य भेद होते हैं?", hi: "‘संधि’ के कितने मुख्य भेद होते हैं?", options: ["2","3","4","5"], ans: 1, topic: "Hindi Grammar", note: "संधि के 3 भेद होते हैं: स्वर, व्यंजन और विसर्ग संधि।" },
+    ];
+    return Array.from({ length: count }, (_, i) => {
+      const b = bank[i % bank.length];
+      return { ...b, q: `${b.q}`, topic: b.topic || topic };
+    });
+  }
+
+  async function generateTest() {
+    const btn = document.getElementById("genBtn");
+    btn.textContent = "⏳ Generating AI questions...";
+    btn.disabled = true;
+    const label = ["sectional","chapter","weak"].includes(cfg.testType) ? cfg.subject : "SSC Mixed (GK, Maths, Reasoning, English, Hindi)";
+    try {
+      if (state.apiKey) {
+        const prompt = `Generate EXACTLY ${cfg.qCount} multiple choice questions for Indian SSC/HSSC exams on "${label}", difficulty "${cfg.level}". Return ONLY a valid JSON array (no markdown): [{"q":"question in English","hi":"question in Hindi","options":["A","B","C","D"],"ans":0,"topic":"subtopic","note":"short teacher explanation"}]`;
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+          method: "POST", headers: {"Content-Type":"application/json"},
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        const data = await res.json();
+        const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        activeQuestions = JSON.parse(raw.replace(/```json|```/g,"").trim());
+      } else {
+        activeQuestions = fallbackQuestions(label, cfg.qCount);
+      }
+    } catch (e) {
+      activeQuestions = fallbackQuestions(label, cfg.qCount);
     }
+    btn.textContent = "✦ Generate test";
+    btn.disabled = false;
 
-    function evaluateTest() {
-      const topic = document.getElementById("topic").value.trim() || "General Studies";
-      let correct = 0;
-      let notes = [];
-      currentQuestions.forEach((item, i) => {
-        const picked = document.querySelector(`input[name="q${i}"]:checked`);
-        const val = picked ? Number(picked.value) : -1;
-        if (val === item.ans) correct++;
-        else notes.push(`- Q${i + 1}: ${item.note}`);
-      });
-      const pct = Math.round((correct / currentQuestions.length) * 100);
-      state.history.push({ topic, pct, date: new Date().toISOString().slice(0, 10) });
-      localStorage.setItem("jarvis_state", JSON.stringify(state));
+    const pace = Math.round((cfg.timeMin*60)/activeQuestions.length);
+    document.getElementById("rTitle").textContent = label;
+    document.getElementById("rSub").textContent = `${TEST_TYPES.find(t=>t.id===cfg.testType).name} • ${cfg.level}`;
+    document.getElementById("rQ").textContent = activeQuestions.length;
+    document.getElementById("rT").textContent = cfg.timeMin;
+    document.getElementById("rM").textContent = activeQuestions.length * 2;
+    document.getElementById("rPace").textContent = `${pace} s`;
+    document.getElementById("readyCard").classList.remove("hidden");
+    document.getElementById("readyCard").scrollIntoView({ behavior: "smooth" });
+  }
 
-      const strong = [...new Set(state.history.filter(h => h.pct >= 67).map(h => h.topic))];
-      const weak = [...new Set(state.history.filter(h => h.pct < 67).map(h => h.topic))];
+  function startExam() {
+    answers = {}; statuses = {}; qTimeSpent = {};
+    currentIdx = 0; paused = false;
+    totalSecLeft = cfg.timeMin * 60;
+    document.getElementById("eHeaderTitle").textContent = `AI Mock • ${document.getElementById("rTitle").textContent}`;
+    document.getElementById("eHeaderSub").textContent = `${state.userName || "Sachin"} • ${new Date().toLocaleDateString()}`;
+    document.getElementById("examShell").classList.remove("hidden");
+    renderCurrentQuestion();
+    renderPalette();
+    startTimers();
+  }
 
-      document.getElementById("report").textContent =
-`Score: ${correct}/${currentQuestions.length} (${pct}%) on ${topic}
-Strong: ${strong.join(", ") || "Still building"}
-Weak: ${weak.join(", ") || "None yet"}
+  function startTimers() {
+    clearInterval(mainTimer); clearInterval(qTimer);
+    mainTimer = setInterval(() => {
+      if (paused) return;
+      totalSecLeft--;
+      if (totalSecLeft <= 0) { submitExam(); return; }
+      const m = String(Math.floor(totalSecLeft/60)).padStart(2,"0");
+      const s = String(totalSecLeft%60).padStart(2,"0");
+      document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+    }, 1000);
+    qTimer = setInterval(() => {
+      if (paused) return;
+      qTimeSpent[currentIdx] = (qTimeSpent[currentIdx] || 0) + 1;
+      const t = qTimeSpent[currentIdx];
+      document.getElementById("qTimerLabel").textContent = `${String(Math.floor(t/60)).padStart(2,"0")}:${String(t%60).padStart(2,"0")}`;
+    }, 1000);
+  }
 
-Teacher Notes:
-${notes.length ? notes.join("\n") : "- Sab sahi! Agla topic lagao."}
+  function togglePause() { paused = !paused; document.getElementById("pauseBtn").textContent = paused ? "Resume" : "Pause"; }
+  function toggleFullScreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  }
+  function zoomText(d) {
+    fontSize = Math.max(13, Math.min(24, fontSize + d));
+    document.getElementById("qText").style.fontSize = fontSize + "px";
+  }
 
-Strategy:
-- 30 min: Weak topic revision
-- 20 min: MCQ practice`;
+  function renderCurrentQuestion() {
+    const item = activeQuestions[currentIdx];
+    const lang = document.getElementById("langToggle").value;
+    document.getElementById("qNumLabel").textContent = `Question No. ${currentIdx + 1}`;
+    document.getElementById("qText").textContent = (lang === "hi" && item.hi) ? item.hi : item.q;
+    document.getElementById("qText").style.fontSize = fontSize + "px";
+    document.getElementById("qOptions").innerHTML = item.options.map((opt, idx) => `
+      <label class="opt-radio ${answers[currentIdx]===idx?'checked':''}" onclick="pickOpt(${idx})">
+        <input type="radio" name="opt" ${answers[currentIdx]===idx?'checked':''} />
+        <span><b>${String.fromCharCode(65+idx)}.</b> ${opt}</span>
+      </label>
+    `).join("");
+  }
+
+  function pickOpt(idx) {
+    answers[currentIdx] = idx;
+    statuses[currentIdx] = (statuses[currentIdx]==="marked" || statuses[currentIdx]==="marked-ans") ? "marked-ans" : "answered";
+    renderCurrentQuestion();
+    renderPalette();
+  }
+  function saveAndNext() { if (currentIdx < activeQuestions.length - 1) { currentIdx++; renderCurrentQuestion(); renderPalette(); } }
+  function markAndNext() {
+    statuses[currentIdx] = answers[currentIdx] !== undefined ? "marked-ans" : "marked";
+    if (currentIdx < activeQuestions.length - 1) currentIdx++;
+    renderCurrentQuestion(); renderPalette();
+  }
+
+  function renderPalette() {
+    let ans=0, mark=0, markAns=0;
+    document.getElementById("paletteGrid").innerHTML = activeQuestions.map((_, i) => {
+      const st = statuses[i];
+      if (st==="answered") ans++;
+      if (st==="marked") mark++;
+      if (st==="marked-ans") markAns++;
+      return `<button class="p-btn ${st||''} ${i===currentIdx?'current':''}" onclick="jumpQ(${i})">${i+1}</button>`;
+    }).join("");
+    document.getElementById("cntAns").textContent = ans;
+    document.getElementById("cntMark").textContent = mark;
+    document.getElementById("cntMarkAns").textContent = markAns;
+    document.getElementById("cntNot").textContent = activeQuestions.length - (ans + mark + markAns);
+  }
+  function jumpQ(i) { currentIdx = i; renderCurrentQuestion(); renderPalette(); }
+
+  function submitExam() {
+    clearInterval(mainTimer); clearInterval(qTimer);
+    document.getElementById("examShell").classList.add("hidden");
+
+    let right=0, wrong=0, skip=0, totalTime=0;
+    const topicStats = {};
+    const slowQs = [];
+    const solutions = activeQuestions.map((item, i) => {
+      const picked = answers[i];
+      const t = qTimeSpent[i] || 0;
+      totalTime += t;
+      const isRight = picked === item.ans;
+      if (picked === undefined) skip++;
+      else if (isRight) right++;
+      else wrong++;
+      const tp = item.topic || cfg.subject;
+      if (!topicStats[tp]) topicStats[tp] = { r:0, t:0 };
+      topicStats[tp].t++; if (isRight) topicStats[tp].r++;
+      if (t >= 40) slowQs.push(`Q${i+1} (${t}s)`);
+      return { q: item.q, options: item.options, ans: item.ans, picked, isRight, time: t, topic: tp, note: item.note };
+    });
+
+    const score = (right * 2) - (wrong * 0.5);
+    const maxScore = activeQuestions.length * 2;
+    const accuracy = (right + wrong) ? Math.round((right / (right + wrong)) * 100) : 0;
+    const strong = Object.entries(topicStats).filter(([,v]) => v.r/v.t >= 0.7).map(([k])=>k);
+    const weak = Object.entries(topicStats).filter(([,v]) => v.r/v.t < 0.7).map(([k])=>k);
+
+    const record = {
+      id: Date.now(),
+      date: new Date().toISOString(),
+      title: document.getElementById("rTitle").textContent,
+      level: cfg.level,
+      right, wrong, skip, score, maxScore, accuracy, totalTime,
+      strong, weak, slowQs, solutions
+    };
+    state.history.unshift(record);
+    saveState();
+    showReport(record);
+  }
+
+  function showReport(rec) {
+    showView("report");
+    document.getElementById("reportContainer").innerHTML = `
+      <div class="step-head">
+        <div>
+          <div class="step-title">📈 Performance Report — ${rec.title}</div>
+          <div class="muted">${new Date(rec.date).toLocaleString()} • Level: ${rec.level}</div>
+        </div>
+        <button class="pill-btn" onclick="showView('history')">All My Tests</button>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><b>${rec.score} / ${rec.maxScore}</b><span>Score</span></div>
+        <div class="kpi"><b>${rec.accuracy}%</b><span>Accuracy</span></div>
+        <div class="kpi"><b style="color:var(--green);">${rec.right}</b><span>Correct</span></div>
+        <div class="kpi"><b style="color:var(--red);">${rec.wrong}</b><span>Wrong</span></div>
+        <div class="kpi"><b>${rec.skip}</b><span>Skipped</span></div>
+        <div class="kpi"><b>${rec.totalTime}s</b><span>Time Taken</span></div>
+      </div>
+      <div style="margin-bottom:14px;">
+        <b>Strong Topics:</b> ${rec.strong.length ? rec.strong.map(t=>`<span class="tag strong">${t}</span>`).join("") : '<span class="muted">Keep practicing</span>'}<br/>
+        <b>Weak Topics:</b> ${rec.weak.length ? rec.weak.map(t=>`<span class="tag weak">${t}</span>`).join("") : '<span class="muted">None</span>'}<br/>
+        <b>Time-Taking Qs (≥40s):</b> ${rec.slowQs.length ? rec.slowQs.map(t=>`<span class="tag slow">${t}</span>`).join("") : '<span class="muted">Great speed!</span>'}
+      </div>
+      <h3>Solutions & Teacher Notes</h3>
+      ${rec.solutions.map((s,i)=>`
+        <div class="sol-item ${s.isRight?'right':'wrong'}">
+          <b>Q${i+1} (${s.topic} • ${s.time}s):</b> ${s.q}<br/>
+          <span class="muted">Your answer: <b>${s.picked!==undefined?s.options[s.picked]:'Skipped'}</b> • Correct: <b style="color:var(--green);">${s.options[s.ans]}</b></span>
+          <div style="margin-top:4px; font-size:13px;">💡 <i>${s.note}</i></div>
+        </div>
+      `).join("")}
+    `;
+  }
+
+  function renderHistory() {
+    const el = document.getElementById("historyList");
+    if (!state.history.length) {
+      el.innerHTML = `<div class="muted">Abhi tak koi test attempt nahi hua hai. Build Test par jaakar pehla mock do!</div>`;
+      return;
     }
+    el.innerHTML = state.history.map(h => `
+      <div class="hist-item">
+        <div>
+          <div style="font-weight:700;">${h.title} (${h.level})</div>
+          <div class="muted">${new Date(h.date).toLocaleString()} • Time: ${h.totalTime}s</div>
+          <div style="margin-top:4px; font-size:12.5px;">
+            Score: <b>${h.score}/${h.maxScore}</b> • Accuracy: <b>${h.accuracy}%</b> •
+            Right: <b style="color:var(--green);">${h.right}</b> • Wrong: <b style="color:var(--red);">${h.wrong}</b>
+          </div>
+        </div>
+        <button class="pill-btn active" onclick="openHistoryReport(${h.id})">View Report</button>
+      </div>
+    `).join("");
+  }
+  function openHistoryReport(id) { const rec = state.history.find(h=>h.id===id); if (rec) showReport(rec); }
+  function clearHistory() { if (confirm("Saari saved test reports delete karni hain?")) { state.history=[]; saveState(); renderHistory(); } }
 
-    document.getElementById("apiKey").value = state.apiKey || "";
-    document.getElementById("examName").value = state.examName || "Competitive Exam";
-    document.getElementById("examDate").value = state.examDate || "";
-  </script>
+  function showView(v) {
+    document.getElementById("viewBuild").classList.toggle("hidden", v!=="build");
+    document.getElementById("viewHistory").classList.toggle("hidden", v!=="history");
+    document.getElementById("viewReport").classList.toggle("hidden", v!=="report");
+    document.getElementById("tabBuild").classList.toggle("active", v==="build");
+    document.getElementById("tabHistory").classList.toggle("active", v==="history");
+    if (v==="history") renderHistory();
+  }
+
+  function openSettings() {
+    document.getElementById("apiKeyInput").value = state.apiKey || "";
+    document.getElementById("userNameInput").value = state.userName || "Sachin";
+    document.getElementById("settingsModal").classList.remove("hidden");
+  }
+  function saveSettings() {
+    state.apiKey = document.getElementById("apiKeyInput").value.trim();
+    state.userName = document.getElementById("userNameInput").value.trim() || "Sachin";
+    saveState();
+    document.getElementById("settingsModal").classList.add("hidden");
+  }
+
+  saveState();
+  renderBuilder();
+</script>
 </body>
 </html>
