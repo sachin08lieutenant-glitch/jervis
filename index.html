@@ -388,10 +388,9 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
           <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
         </svg>
       </button>
-      <a class="brand-home" href="index.html" aria-label="Jervis home"><div class="brand-title">JERVIS</div><div class="brand-sub" id="sheetStatusText">● STUDY & PROGRESS OS • Connecting Sheet...</div></a>
+      <a class="brand-home" href="index.html" aria-label="Jervis home"><div class="brand-title">JERVIS</div><div class="brand-sub">● STUDY & PROGRESS OS</div></a>
     </div>
     <div class="nav-actions">
-      <button class="pill-btn" id="syncBtn" onclick="syncSheetQuestions(true)">🔄 Sync</button>
       <button class="pill-btn" id="tabBuild" onclick="showView('build')">+ Mock Studio</button>
       <button class="pill-btn" id="tabHistory" onclick="showView('history')">Mock Reports (<span id="histCount">0</span>)</button>
       <a class="pill-btn" href="progress.html" style="text-decoration:none;">◫ Progress</a>
@@ -429,7 +428,7 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
         <b id="homeLeakCount">0</b>
       </div>
       <div class="home-stat">
-        <span class="muted">Sheet Questions Loaded</span>
+        <span class="muted">Question Bank Loaded</span>
         <b id="homeSheetCount">0</b>
       </div>
     </div>
@@ -642,8 +641,6 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
 </section>
 
 <script>
-  const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT1YyXJn9ktBQf7cRO9W2m-33WjwbpvuO_iMoxcXpkQOyM8YqITGzNUb0VmGal_ztS6OmrLvOPL7gDU/pub?output=csv";
-
   const TEST_TYPES = [
     { id: "full", name: "Full Mock", desc: "4 sections • SSC pattern", meta: "100 Q • 60 min", bg: "#eef2ff", color: "#4338ca", ico: "FM", defQ: 100, defT: 60 },
     { id: "sectional", name: "Sectional", desc: "One full section / chapter-wise", meta: "25 Q • 15 min each", bg: "#ecfeff", color: "#0f766e", ico: "SC", defQ: 25, defT: 15 },
@@ -756,47 +753,6 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
     if (s.includes("eng") || s === "ec") return "English";
     if (s.includes("hindi") || s === "hi") return "Hindi";
     return "General Awareness";
-  }
-
-  async function syncSheetQuestions(manual = false) {
-    const statusEl = document.getElementById("sheetStatusText");
-    const syncBtn = document.getElementById("syncBtn");
-    if (syncBtn) syncBtn.textContent = "⏳ Syncing...";
-    try {
-      const res = await fetch(SHEET_CSV_URL + "&t=" + Date.now());
-      const csvText = await res.text();
-      const rawRows = parseCSV(csvText);
-      const parsed = rawRows
-        .filter(r => r.question || r.q)
-        .map(r => ({
-          id: r.id || Math.random().toString(36).slice(2),
-          section: normalizeSection(r.subject || r.section),
-          chapter: (r.chapter || r.topic || "General").trim(),
-          topic: (r.topic || r.chapter || "General").trim(),
-          difficulty: (r.difficulty || "medium").toLowerCase(),
-          q: r.question || r.q,
-          hi: r.question_hi || r.hi || "",
-          options: [r.option_a || r.a || "", r.option_b || r.b || "", r.option_c || r.c || "", r.option_d || r.d || ""],
-          ans: Number(r.answer_index ?? r.ans ?? 0),
-          note: r.explanation || r.note || "Updated from Google Sheet."
-        }));
-      if (parsed.length > 0) {
-        sheetQuestions = parsed;
-        localStorage.setItem("jarvis_sheet_bank", JSON.stringify(sheetQuestions));
-        if (statusEl) statusEl.textContent = `● Sheet Live • ${sheetQuestions.length} Q`;
-      } else {
-        if (statusEl) statusEl.textContent = `● Sheet Connected • 0 Q (using backup)`;
-      }
-      if (manual) alert(`Google Sheet synced! Total questions loaded: ${sheetQuestions.length}`);
-    } catch (err) {
-      if (statusEl) statusEl.textContent = sheetQuestions.length
-        ? `● Offline Cache • ${sheetQuestions.length} Q`
-        : `● Study Hub • Offline`;
-      if (manual) alert("Sync failed — internet check karo. Cached questions use ho rahe hain.");
-    }
-    if (syncBtn) syncBtn.textContent = "🔄 Sync";
-    saveState();
-    renderBuilder();
   }
 
   function googleSheetCsvUrl(input) {
