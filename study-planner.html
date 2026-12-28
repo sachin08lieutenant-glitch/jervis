@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JERVIS · Study Planner</title>
+<style>
+:root{color-scheme:dark;--bg:#070d19;--panel:#0d192b;--soft:#12243a;--line:#1d3a56;--text:#e6f4ff;--muted:#8da8bf;--cyan:#38d9f5;--blue:#6288ff;--green:#36d6a0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#12304a 0,transparent 35%),radial-gradient(ellipse at 90% 5%,#17204b 0,transparent 30%),var(--bg);color:var(--text);font:15px Inter,system-ui,sans-serif;min-height:100vh}
+header{padding:20px max(20px,calc((100% - 1100px)/2));border-bottom:1px solid var(--line);background:#081322dd;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:850;letter-spacing:.12em;color:var(--cyan)}header a{color:var(--muted);text-decoration:none}
+main{max-width:1100px;margin:28px auto;padding:0 18px 60px}.eyebrow{color:var(--cyan);font-size:12px;letter-spacing:.16em;font-weight:800}.intro{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:20px}h1{font-size:clamp(28px,5vw,42px);margin:8px 0}p{color:var(--muted);margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.panel{background:linear-gradient(145deg,#10233aee,#0b1728ee);border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:0 12px 36px #0003}.metric b{display:block;font-size:28px;color:var(--cyan);margin-top:8px}.metric span{color:var(--muted);font-size:13px}
+.form{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:9px;margin-top:14px}input,select,button{font:inherit;border-radius:10px;border:1px solid var(--line);padding:11px;background:var(--soft);color:var(--text)}button{cursor:pointer}button.primary{background:linear-gradient(100deg,#087d9b,#315ac7);border:0;font-weight:750}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.task{display:flex;align-items:center;gap:12px;padding:12px;margin-top:9px;background:#0a1728;border:1px solid var(--line);border-radius:12px}.task input{width:18px;height:18px;accent-color:var(--cyan)}.task-main{flex:1}.task-title{font-weight:650}.task.done .task-title{text-decoration:line-through;color:var(--muted)}small{display:block;color:var(--muted);margin-top:3px}.delete{padding:7px 10px;color:#ffb1b1}
+.calendar-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.weekday{text-align:center;color:var(--muted);font-size:12px;padding:5px}.day{min-height:54px;padding:7px 2px;text-align:center}.day.done{background:#0d3b3b;border-color:#168b82;color:#7df4d6}.day.selected{outline:2px solid var(--cyan)}.day.today{box-shadow:inset 0 0 0 1px var(--blue)}.insights{line-height:1.8}.subject-row{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:6px 0;color:var(--muted)}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.form{grid-template-columns:1fr 1fr}.form input:first-child{grid-column:1/-1}.form button{grid-column:1/-1}.day{min-height:43px;font-size:13px}}
+</style></head>
+<body>
+<header><div class="brand">✦ JERVIS <span style="color:#9bb2c9;font-weight:500">/ STUDY SYSTEM</span></div><a href="index.html">← Back to Study Hub</a></header>
+<main>
+<div class="intro"><div><div class="eyebrow">PERSONAL LEARNING CONSOLE</div><h1>Study Command Center</h1><p>Make a plan, take one step at a time, and see your progress.</p></div><div class="eyebrow">LOCAL STORAGE · YOUR DEVICE</div></div>
+<div class="grid">
+<div class="panel metric"><span>Tasks planned</span><b id="total">0</b></div><div class="panel metric"><span>Tasks completed</span><b id="done">0</b></div><div class="panel metric"><span>Completion rate</span><b id="rate">0%</b></div>
+</div>
+<section class="panel" style="margin-top:15px"><div class="eyebrow">01 / TASK MANAGER</div><h2>Study tasks</h2><p>Add a subject, task and target date.</p>
+<form class="form" id="taskForm"><input id="title" maxlength="100" required placeholder="e.g. Revise algebra chapter"><select id="subject"><option>General</option><option>Maths</option><option>Reasoning</option><option>English</option><option>General Awareness</option><option>Hindi</option><option>Science</option></select><input id="date" type="date" aria-label="Due date"><button class="primary">＋ Add task</button></form><div id="tasks"></div>
+</section>
+<section class="panel" style="margin-top:15px"><div class="calendar-head"><div><div class="eyebrow">02 / MONTHLY OVERVIEW</div><h2>Study calendar</h2><p>Choose a date to inspect its tasks.</p></div><div><button id="prev" aria-label="Previous month">‹</button> <b id="month"></b> <button id="next" aria-label="Next month">›</button></div></div><div class="calendar" id="calendar"></div><p id="daySummary" style="margin-top:14px"></p></section>
+<section class="panel" style="margin-top:15px"><div class="eyebrow">03 / PROGRESS REPORT</div><h2>Study insights</h2><div class="insights" id="insights">Your study report will appear as you complete tasks.</div></section>
+</main>
+<script>
+const KEY="jervis_study_tasks_v1";
+let tasks=[];try{tasks=JSON.parse(localStorage.getItem(KEY)||"[]");if(!Array.isArray(tasks))tasks=[]}catch(e){tasks=[]}
+let month=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+let selected=new Date().toISOString().slice(0,10);
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function persist(){localStorage.setItem(KEY,JSON.stringify(tasks))}
+function addTask(e){e.preventDefault();const title=$("title").value.trim();if(!title)return;tasks.unshift({id:Date.now(),title,subject:$("subject").value,date:$("date").value||today(),done:false});persist();$("taskForm").reset();render()}
+function toggleTask(id){const t=tasks.find(x=>x.id===id);if(t){t.done=!t.done;persist();render()}}
+function removeTask(id){tasks=tasks.filter(t=>t.id!==id);persist();render()}
+function render(){
+ const complete=tasks.filter(t=>t.done).length;
+ $("total").textContent=tasks.length;$("done").textContent=complete;$("rate").textContent=(tasks.length?Math.round(complete/tasks.length*100):0)+"%";
+ $("tasks").innerHTML=tasks.length?tasks.map(t=>'<div class="task '+(t.done?'done':'')+'"><input type="checkbox" '+(t.done?'checked':'')+' aria-label="Mark task complete" onchange="toggleTask('+t.id+')"><div class="task-main"><div class="task-title">'+esc(t.title)+'</div><small>'+esc(t.subject)+' · '+esc(t.date)+'</small></div><button class="delete" onclick="removeTask('+t.id+')">Delete</button></div>').join(""):'<p>No tasks yet. Add your first task above.</p>';
+ const y=month.getFullYear(),m=month.getMonth(),offset=new Date(y,m,1).getDay(),count=new Date(y,m+1,0).getDate();
+ $("month").textContent=month.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+ let out=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(x=>'<div class="weekday">'+x+'</div>').join("");
+ for(let i=0;i<offset;i++)out+="<div></div>";
+ for(let d=1;d<=count;d++){const key=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"),day=tasks.filter(t=>t.date===key),finished=day.length&&day.every(t=>t.done);out+='<button class="day '+(finished?'done ':'')+(selected===key?'selected ':'')+(today()===key?'today':'')+'" onclick="pickDate(\''+key+'\')">'+d+(day.length?'<small>'+day.filter(t=>t.done).length+'/'+day.length+'</small>':'')+'</button>'}
+ $("calendar").innerHTML=out;
+ const selectedTasks=tasks.filter(t=>t.date===selected);
+ $("daySummary").textContent=selectedTasks.length?new Date(selected+"T12:00:00").toDateString()+": "+selectedTasks.filter(t=>t.done).length+" of "+selectedTasks.length+" tasks complete.":"No tasks scheduled for "+selected+".";
+ const subjects={};tasks.forEach(t=>{subjects[t.subject]??={done:0,total:0};subjects[t.subject].total++;if(t.done)subjects[t.subject].done++});
+ $("insights").innerHTML=tasks.length?'<p>'+complete+' of '+tasks.length+' tasks completed. Keep building a steady routine.</p>'+Object.entries(subjects).map(([s,v])=>'<div class="subject-row"><span>'+esc(s)+'</span><b>'+v.done+' / '+v.total+'</b></div>').join(""):'Your study report will appear as you complete tasks.';
+}
+function pickDate(d){selected=d;render()}
+$("taskForm").addEventListener("submit",addTask);
+$("prev").onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()-1,1);render()};
+$("next").onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()+1,1);render()};
+render();
+</script></body></html>
