@@ -360,8 +360,8 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
 
 
 /* JERVIS AI assistant */
-.ai-launch{position:fixed;right:22px;bottom:22px;z-index:80;border:0;border-radius:999px;padding:13px 18px;background:linear-gradient(120deg,#668b76,#5e8da2);color:#fff;font-weight:800;box-shadow:0 10px 30px rgba(43,65,50,.22);cursor:pointer}
-.ai-panel{position:fixed;right:20px;bottom:82px;width:min(390px,calc(100vw - 28px));height:min(590px,calc(100vh - 112px));z-index:81;display:flex;flex-direction:column;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:20px;box-shadow:0 18px 55px rgba(15,23,42,.22);overflow:hidden}
+.ai-launch{position:static;z-index:auto;border:1px solid var(--border);border-radius:999px;padding:9px 14px;background:linear-gradient(120deg,#668b76,#5e8da2);color:#fff;font-weight:800;box-shadow:none;cursor:pointer}
+.ai-panel{position:fixed;inset:0;width:100%;height:100dvh;z-index:100;display:flex;flex-direction:column;background:var(--card);color:var(--text);border:0;border-radius:0;box-shadow:none;overflow:hidden}
 .ai-panel.hidden{display:none!important}.ai-head{padding:15px 16px;background:var(--soft);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px}
 .ai-head strong{font-size:15px}.ai-head small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
 .ai-close{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:9px;padding:6px 10px}
@@ -375,7 +375,7 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
 .ai-compose{display:flex;gap:8px;padding:10px 12px 13px;border-top:1px solid var(--border)}
 .ai-compose input{min-width:0;flex:1;border:1px solid var(--border);border-radius:11px;padding:11px;background:var(--soft);color:var(--text)}
 .ai-compose button{border:0;border-radius:11px;padding:0 14px;background:var(--primary);color:#fff;font-weight:800}
-@media(max-width:480px){.ai-launch{right:14px;bottom:14px}.ai-panel{right:10px;bottom:70px;width:calc(100vw - 20px);height:calc(100vh - 90px)}}
+@media(max-width:480px){.ai-launch{padding:8px 11px;font-size:12px}.ai-panel{width:100%;height:100dvh}}
 
 </style>
 </head>
@@ -397,6 +397,7 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
       <a class="pill-btn" href="progress.html" style="text-decoration:none;">◫ Progress</a>
       <div class="palette-picker" aria-label="Choose colour palette"><button type="button" data-palette="sage" title="Sage" aria-label="Sage palette"></button><button type="button" data-palette="ocean" title="Ocean" aria-label="Ocean palette"></button><button type="button" data-palette="lavender" title="Lavender" aria-label="Lavender palette"></button><button type="button" data-palette="peach" title="Peach" aria-label="Peach palette"></button></div><button class="icon-circle" id="nightBtn" title="Night Mode" onclick="toggleNight()">🌙</button>
       <button class="pill-btn" onclick="openSettings()">⚙ API</button>
+      <button class="ai-launch" id="aiLaunch" type="button" aria-expanded="false" aria-controls="aiPanel">✦ JERVIS AI</button>
     </div>
   </header>
 
@@ -621,7 +622,6 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
   </div>
 
 
-<button class="ai-launch" id="aiLaunch" type="button" aria-expanded="false" aria-controls="aiPanel">✦ JERVIS AI</button>
 <section class="ai-panel hidden" id="aiPanel" aria-label="JERVIS AI assistant">
   <div class="ai-head"><div><strong>✦ JERVIS AI</strong><small>Mock creator · Report coach · Study help</small></div><button class="ai-close" id="aiClose" type="button" aria-label="Close assistant">✕</button></div>
   <div class="ai-messages" id="aiMessages" aria-live="polite"><div class="ai-msg">Hi! Batao kya karna hai. Example: “20 questions ka Maths mock banao” ya “meri reports analyse karo”.</div></div>
@@ -1091,7 +1091,7 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
           ? ` Prioritize weak topics: ${cfg.selectedWeakTopics.join(", ")}.`
           : (cfg.selectedChapters.length ? ` Focus strictly on chapters: ${cfg.selectedChapters.join(", ")}.` : "");
         const prompt = `Create EXACTLY ${cfg.qCount} exam-grade SSC/HSSC MCQs for "${label}" (${planStr}), difficulty "${cfg.level}".${focusNote} Return ONLY JSON array: [{"part":"A","section":"${cfg.subject}","q":"...","hi":"...","options":["A","B","C","D"],"ans":0,"topic":"subtopic","note":"concise explanation"}]`;
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
           method: "POST", headers: {"Content-Type":"application/json"},
           body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
         });
@@ -1278,8 +1278,8 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
     const panel=document.getElementById("aiPanel"),launch=document.getElementById("aiLaunch"),messages=document.getElementById("aiMessages"),input=document.getElementById("aiInput"),consent=document.getElementById("aiReportConsent");
     if(!panel||!launch||!messages||!input)return;
     function addMessage(text,who="bot"){const el=document.createElement("div");el.className="ai-msg "+(who==="user"?"user":"");el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;return el}
-    function open(){panel.classList.remove("hidden");launch.setAttribute("aria-expanded","true");input.focus()}
-    function close(){panel.classList.add("hidden");launch.setAttribute("aria-expanded","false")}
+    function open(){panel.classList.remove("hidden");launch.setAttribute("aria-expanded","true");document.body.style.overflow="hidden";input.focus()}
+    function close(){panel.classList.add("hidden");launch.setAttribute("aria-expanded","false");document.body.style.overflow=""}
     launch.addEventListener("click",()=>panel.classList.contains("hidden")?open():close());
     document.getElementById("aiClose").addEventListener("click",close);
     function reportSummary(){
@@ -1316,7 +1316,7 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
       try{
         const reportContext=wantsReport&&allowed?("\n\nUSER-APPROVED MOCK REPORT SUMMARY (only use this data): "+JSON.stringify(reportSummary())):"";
         const prompt="You are JERVIS, a supportive exam-preparation assistant. Reply clearly and practically, using the user's language (Hindi/Hinglish/English). Do not invent scores or report facts. Keep advice balanced and avoid pressure. User message: "+msg+reportContext;
-        const response=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="+encodeURIComponent(state.apiKey),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+        const response=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+encodeURIComponent(state.apiKey),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
         const data=await response.json();if(!response.ok)throw new Error(data.error?.message||"AI request failed");
         const answer=data.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("\n").trim()||"I couldn't create a response. Please try again.";
         wait.textContent=answer;
