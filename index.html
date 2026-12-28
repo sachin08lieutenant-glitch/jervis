@@ -436,6 +436,16 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
   </main>
 
   <main class="container hidden" id="viewBuild">
+    <section class="section-card" id="customMockCard">
+      <div class="step-head"><div><div class="step-title">📥 Upload Mock Test</div><div class="muted">Use a Google Sheet to attempt the latest questions and save the report with your other mocks.</div></div><span class="muted">No AI generation</span></div>
+      <label for="customMockTitle" class="muted">Mock name</label>
+      <input id="customMockTitle" type="text" placeholder="e.g. Daily Current Affairs — 28 Dec" style="width:100%;padding:11px;margin:6px 0 12px;border:1px solid var(--border);border-radius:9px;background:var(--soft);color:var(--text);" />
+      <label for="customMockSheetUrl" class="muted">Google Sheet link (view access required)</label>
+      <input id="customMockSheetUrl" type="url" placeholder="Paste Google Sheets URL" style="width:100%;padding:11px;margin:6px 0 12px;border:1px solid var(--border);border-radius:9px;background:var(--soft);color:var(--text);" />
+      <div class="muted" style="line-height:1.6;margin-bottom:12px;">Required columns: <b>question, option_a, option_b, option_c, option_d, answer_index</b>. Optional: subject/section, topic/chapter, difficulty, question_hi, explanation. answer_index should be 0–3 (or A–D).</div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><label class="muted">Time (minutes) <input id="customMockMinutes" type="number" min="1" max="300" value="60" style="width:85px;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--soft);color:var(--text);" /></label><button class="primary-btn" style="width:auto;flex:1;min-width:160px;" id="customMockLoadBtn" onclick="loadCustomMock()">Load & Prepare Mock →</button></div>
+      <div id="customMockStatus" class="muted" role="status" style="margin-top:10px;"></div>
+    </section>
     <div class="section-card">
       <div class="step-head">
         <div class="step-title"><span class="step-num">1</span> Pick a test type</div>
@@ -771,6 +781,51 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
     if (syncBtn) syncBtn.textContent = "🔄 Sync";
     saveState();
     renderBuilder();
+  }
+
+  function googleSheetCsvUrl(input) {
+    const raw = String(input || "").trim();
+    if (!raw) throw new Error("Paste a Google Sheet link first.");
+    const match = raw.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+    if (!match) throw new Error("This does not look like a Google Sheets URL.");
+    const gid = (raw.match(/[?&#]gid=(\d+)/) || [,"0"])[1];
+    return "https://docs.google.com/spreadsheets/d/" + match[1] + "/export?format=csv&gid=" + gid;
+  }
+
+  async function loadCustomMock() {
+    const btn = document.getElementById("customMockLoadBtn"), status = document.getElementById("customMockStatus");
+    const title = document.getElementById("customMockTitle").value.trim() || "Uploaded Mock Test";
+    const minutes = Number(document.getElementById("customMockMinutes").value);
+    if (!Number.isFinite(minutes) || minutes < 1 || minutes > 300) { status.textContent = "Enter a time between 1 and 300 minutes."; return; }
+    btn.disabled = true; btn.textContent = "⏳ Loading…"; status.textContent = "Reading the sheet…";
+    try {
+      const csvUrl = googleSheetCsvUrl(document.getElementById("customMockSheetUrl").value);
+      const response = await fetch(csvUrl);
+      if (!response.ok) throw new Error("Could not access the sheet. Set General access to Anyone with the link (Viewer), then try again.");
+      const rows = parseCSV(await response.text());
+      const questions = rows.filter(r => r.question || r.q).map((r, i) => {
+        const rawAns = String(r.answer_index ?? r.ans ?? r.answer ?? "").trim().toUpperCase();
+        const ans = /^[A-D]$/.test(rawAns) ? rawAns.charCodeAt(0)-65 : Number(rawAns);
+        const options = [r.option_a || r.a || "", r.option_b || r.b || "", r.option_c || r.c || "", r.option_d || r.d || ""];
+        if (options.some(x => !String(x).trim()) || !Number.isInteger(ans) || ans < 0 || ans > 3) return null;
+        const section = normalizeSection(r.subject || r.section);
+        return { id: r.id || "upload-"+i, part: section, section, topic: (r.topic || r.chapter || section).trim(), q: r.question || r.q, hi: r.question_hi || r.hi || "", options, ans, note: r.explanation || r.note || "No explanation provided in the source sheet." };
+      }).filter(Boolean);
+      if (!questions.length) throw new Error("No valid MCQs found. Check the required columns and answer_index values (0–3 or A–D).");
+      activeQuestions = questions;
+      cfg.level = "Uploaded"; cfg.testType = "full"; cfg.qCount = questions.length; cfg.timeMin = minutes; cfg.timeMode = "total";
+      document.getElementById("rTitle").textContent = title;
+      document.getElementById("rSub").textContent = "Uploaded Google Sheet • " + questions.length + " questions";
+      document.getElementById("rQ").textContent = questions.length;
+      document.getElementById("rT").textContent = minutes;
+      document.getElementById("rM").textContent = questions.length * 2;
+      document.getElementById("rPace").textContent = Math.round(minutes*60/questions.length) + " s";
+      document.getElementById("rSectionsNote").textContent = "Sections: " + [...new Set(questions.map(q=>q.section))].join(" • ");
+      document.getElementById("readyCard").classList.remove("hidden");
+      document.getElementById("readyCard").scrollIntoView({behavior:"smooth"});
+      status.textContent = "✓ " + questions.length + " valid questions loaded. Your attempt will be saved in My Tests and Progress.";
+    } catch (err) { status.textContent = "Could not load mock: " + (err.message || "Please check the link and sheet format."); }
+    finally { btn.disabled = false; btn.textContent = "Load & Prepare Mock →"; }
   }
 
   function getChaptersForSubject(subject) {
@@ -1220,7 +1275,7 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
     const strong = Object.entries(topicStats).filter(([,v]) => v.r/v.t >= 0.7).map(([k])=>k);
     const weak = Object.entries(topicStats).filter(([,v]) => v.r/v.t < 0.7).map(([k])=>k);
     const patched = cfg.testType === "weak" ? strong.filter(t => cfg.selectedWeakTopics.includes(t)) : [];
-    const record = { id: Date.now(), date: new Date().toISOString(), title: document.getElementById("rTitle").textContent, level: cfg.level, right, wrong, skip, score, maxScore, accuracy, totalTime, secStats, strong, weak, patched, slowQs, solutions };
+    const record = { id: Date.now(), date: new Date().toISOString(), title: document.getElementById("rTitle").textContent, level: cfg.level, source: cfg.level === "Uploaded" ? "Google Sheet" : "Mock Studio", right, wrong, skip, score, maxScore, accuracy, totalTime, secStats, strong, weak, patched, slowQs, solutions };
     state.history.unshift(record); saveState(); showReport(record);
   }
 
@@ -1231,7 +1286,7 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
       ? `<br/><b>Leaks Patched:</b> ${rec.patched.map(t=>`<span class="tag strong">${t} ✓</span>`).join("")}`
       : "";
     document.getElementById("reportContainer").innerHTML = `
-      <div class="step-head"><div><div class="step-title">📈 ${rec.title}</div><div class="muted">${new Date(rec.date).toLocaleString()} • ${rec.level}</div></div><button class="pill-btn" onclick="showView('history')">My Tests</button></div>
+      <div class="step-head"><div><div class="step-title">📈 ${rec.title}</div><div class="muted">${new Date(rec.date).toLocaleString()} • ${rec.level} • ${rec.source || "Mock Studio"}</div></div><button class="pill-btn" onclick="showView('history')">My Tests</button></div>
       <div class="kpi-grid">
         <div class="kpi"><b>${rec.score} / ${rec.maxScore}</b><span>Score</span></div>
         <div class="kpi"><b>${rec.accuracy}%</b><span>Accuracy</span></div>
@@ -1255,7 +1310,7 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
     if (!state.history.length) { el.innerHTML = `<div class="muted">No tests yet.</div>`; return; }
     el.innerHTML = state.history.map(h => `
       <div class="hist-item">
-        <div><div style="font-weight:700;">${h.title} (${h.level})</div><div class="muted">${new Date(h.date).toLocaleString()} • ${h.totalTime}s</div><div style="margin-top:4px; font-size:12.5px;">Score: <b>${h.score}/${h.maxScore}</b> • Acc: <b>${h.accuracy}%</b> • R: <b style="color:var(--green);">${h.right}</b> • W: <b style="color:var(--red);">${h.wrong}</b></div></div>
+        <div><div style="font-weight:700;">${h.title} (${h.level})</div><div class="muted">${new Date(h.date).toLocaleString()} • ${h.totalTime}s • ${h.source || "Mock Studio"}</div><div style="margin-top:4px; font-size:12.5px;">Score: <b>${h.score}/${h.maxScore}</b> • Acc: <b>${h.accuracy}%</b> • R: <b style="color:var(--green);">${h.right}</b> • W: <b style="color:var(--red);">${h.wrong}</b></div></div>
         <button class="pill-btn active" onclick="openHistoryReport(${h.id})">Report</button>
       </div>
     `).join("");
