@@ -691,6 +691,18 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
   }));
 
   let sheetQuestions = JSON.parse(localStorage.getItem("jarvis_sheet_bank") || "[]");
+  let builtInQuestions = [];
+  async function loadBuiltInQuestionBank() {
+    try {
+      const response = await fetch("/question-bank.json", { cache: "no-store" });
+      if (!response.ok) throw new Error("Question bank could not be loaded");
+      const data = await response.json();
+      builtInQuestions = Array.isArray(data) ? data : (Array.isArray(data.questions) ? data.questions : []);
+      const count = document.getElementById("homeSheetCount");
+      if (count) count.textContent = String(sheetQuestions.length + builtInQuestions.length);
+      renderBuilder();
+    } catch (error) { console.warn("Built-in question bank unavailable:", error); }
+  }
 
   let cfg = {
     testType: "full", subject: "Reasoning", pypYear: 2025,
@@ -1167,7 +1179,7 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
     const lvl = cfg.level.toLowerCase();
     const out = [];
     splits.forEach(sec => {
-      let pool = sheetQuestions.filter(q => q.section === sec.name);
+      let pool = availableQuestions.filter(q => (q.section || q.part || q.subject) === sec.name);
       if (["sectional","chapter"].includes(cfg.testType) && cfg.selectedChapters.length) {
         pool = pool.filter(q => cfg.selectedChapters.includes(q.chapter) || cfg.selectedChapters.includes(q.topic));
       }
@@ -1456,7 +1468,7 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
   document.getElementById("studyStartBtn").textContent="Start";
   saveState();
   renderBuilder();
-  syncSheetQuestions(false); // Auto-update from Google Sheet on load
+  syncSheetQuestions(false); // Auto-update from Google Sheet on load\n  loadBuiltInQuestionBank();
 </script>
 
 </body>
