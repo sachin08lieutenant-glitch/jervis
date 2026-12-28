@@ -88,7 +88,7 @@
     }
     .t-btn.solid { background: #fff; color: #2b1796; }
 
-    .home-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 16px; }
+    .home-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 16px; }
     .home-stat { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
     .home-stat b { display: block; font-size: 22px; color: var(--primary); margin-top: 4px; }
 
@@ -204,10 +204,11 @@
       </button>
       <div>
         <div class="brand-title">Sachin's Personal Space</div>
-        <div class="brand-sub">● Study Hub • Live</div>
+        <div class="brand-sub" id="sheetStatusText">● Study Hub • Connecting Sheet...</div>
       </div>
     </div>
     <div class="nav-actions">
+      <button class="pill-btn" id="syncBtn" onclick="syncSheetQuestions(true)">🔄 Sync</button>
       <button class="pill-btn" id="tabBuild" onclick="showView('build')">+ Mock Studio</button>
       <button class="pill-btn" id="tabHistory" onclick="showView('history')">My Tests (<span id="histCount">0</span>)</button>
       <button class="icon-circle" id="nightBtn" title="Night Mode" onclick="toggleNight()">🌙</button>
@@ -242,6 +243,10 @@
         <span class="muted">Detected Weak Leaks</span>
         <b id="homeLeakCount">0</b>
       </div>
+      <div class="home-stat">
+        <span class="muted">Sheet Questions Loaded</span>
+        <b id="homeSheetCount">0</b>
+      </div>
     </div>
   </main>
 
@@ -273,6 +278,15 @@
       </div>
       <div class="builder-body">
         <div id="modeSpecialBox" class="trend-box hidden"></div>
+
+        <!-- Chapter-Wise Filter Box (Reasoning Sectional & Chapter Test) -->
+        <div id="chapterFilterBox" class="trend-box hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+            <b id="chapterBoxTitle">📚 Chapter-Wise Filter</b>
+            <span class="muted" id="chapterAvailCount"></span>
+          </div>
+          <div class="chip-row" id="chapterChips" style="margin:0;"></div>
+        </div>
 
         <div class="muted">+2 for right • −0.50 for wrong • pace: <b id="paceLabel">36 s a question</b></div>
 
@@ -423,9 +437,11 @@
   </div>
 
 <script>
+  const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT1YyXJn9ktBQf7cRO9W2m-33WjwbpvuO_iMoxcXpkQOyM8YqITGzNUb0VmGal_ztS6OmrLvOPL7gDU/pub?output=csv";
+
   const TEST_TYPES = [
     { id: "full", name: "Full Mock", desc: "4 sections • SSC pattern", meta: "100 Q • 60 min", bg: "#eef2ff", color: "#4338ca", ico: "FM", defQ: 100, defT: 60 },
-    { id: "sectional", name: "Sectional", desc: "One full section", meta: "25 Q • 15 min each", bg: "#ecfeff", color: "#0f766e", ico: "SC", defQ: 25, defT: 15 },
+    { id: "sectional", name: "Sectional", desc: "One full section / chapter-wise", meta: "25 Q • 15 min each", bg: "#ecfeff", color: "#0f766e", ico: "SC", defQ: 25, defT: 15 },
     { id: "chapter", name: "Chapter Test", desc: "One or more chapters", meta: "10 Q a chapter", bg: "#fdf4ff", color: "#a21caf", ico: "CT", defQ: 10, defT: 8 },
     { id: "pyp", name: "Previous Year Papers", desc: "Year-wise paper archive", meta: "2021–2025 shifts", bg: "#ecfdf5", color: "#047857", ico: "PY", defQ: 20, defT: 15 },
     { id: "weak", name: "Weak Chapters", desc: "Leak-Patcher from past tests", meta: "Auto-radar", bg: "#fef2f2", color: "#dc2626", ico: "WK", defQ: 12, defT: 10 },
@@ -439,6 +455,14 @@
     { id: "English", code: "EC", name: "English Comprehension", meta: "25 Q • 15 min", color: "#dc2626" },
     { id: "Hindi", code: "HI", name: "Hindi (हिन्दी व्याकरण)", meta: "25 Q • 15 min", color: "#2563eb" },
   ];
+
+  const DEFAULT_CHAPTERS = {
+    "Reasoning": ["Series", "Syllogism", "Coding-Decoding", "Analogy", "Blood Relations", "Direction Sense", "Ranking", "Venn Diagram", "Missing Number", "Dice & Cube"],
+    "General Awareness": ["Polity", "Static GK", "History", "Geography", "Science", "Economy", "Current Affairs"],
+    "Maths": ["Algebra", "Percentage", "Ratio", "CI", "Profit & Loss", "Time & Work", "Geometry", "Trigonometry"],
+    "English": ["Vocab", "Voice", "Grammar", "Cloze Test", "Idioms", "Error Spotting"],
+    "Hindi": ["मुहावरे", "Hindi Grammar", "विलोम शब्द", "पर्यायवाची", "संधि"]
+  };
 
   const TOPIC_TO_SECTION = {
     "Series": "Reasoning", "Syllogism": "Reasoning", "Coding-Decoding": "Reasoning",
@@ -461,8 +485,11 @@
     history: [], studyLog: {}
   }));
 
+  let sheetQuestions = JSON.parse(localStorage.getItem("jarvis_sheet_bank") || "[]");
+
   let cfg = {
-    testType: "full", subject: "General Awareness", pypYear: 2025,
+    testType: "full", subject: "Reasoning", pypYear: 2025,
+    selectedChapters: [],
     weakScope: "all", selectedWeakTopics: [],
     qCount: 100, level: "Mixed", timeMin: 60, timeMode: "total"
   };
@@ -470,10 +497,108 @@
   let activeQuestions = [], answers = {}, statuses = {}, qTimeSpent = {};
   let currentIdx = 0, totalSecLeft = 0, mainTimer = null, qTimer = null, paused = false, fontSize = 16;
 
+  // CSV Parser for Google Sheets
+  function parseCSV(text) {
+    const rows = [];
+    let row = [], cell = "", inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i], next = text[i + 1];
+      if (ch === '"' && inQuotes && next === '"') {
+        cell += '"'; i++;
+      } else if (ch === '"') {
+        inQuotes = !inQuotes;
+      } else if (ch === ',' && !inQuotes) {
+        row.push(cell.trim()); cell = "";
+      } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+        if (ch === '\r' && next === '\n') i++;
+        row.push(cell.trim());
+        if (row.some(Boolean)) rows.push(row);
+        row = []; cell = "";
+      } else {
+        cell += ch;
+      }
+    }
+    if (cell || row.length) { row.push(cell.trim()); rows.push(row); }
+    if (!rows.length) return [];
+    const headers = rows.shift().map(h => h.replace(/^\uFEFF/, '').trim().toLowerCase());
+    return rows.map(r => Object.fromEntries(headers.map((h, i) => [h, r[i] ?? ""])));
+  }
+
+  function normalizeSection(raw) {
+    const s = (raw || "").toLowerCase();
+    if (s.includes("reason") || s === "gi") return "Reasoning";
+    if (s.includes("math") || s.includes("quant") || s === "qa") return "Maths";
+    if (s.includes("eng") || s === "ec") return "English";
+    if (s.includes("hindi") || s === "hi") return "Hindi";
+    return "General Awareness";
+  }
+
+  async function syncSheetQuestions(manual = false) {
+    const statusEl = document.getElementById("sheetStatusText");
+    const syncBtn = document.getElementById("syncBtn");
+    if (syncBtn) syncBtn.textContent = "⏳ Syncing...";
+    try {
+      const res = await fetch(SHEET_CSV_URL + "&t=" + Date.now());
+      const csvText = await res.text();
+      const rawRows = parseCSV(csvText);
+      const parsed = rawRows
+        .filter(r => r.question || r.q)
+        .map(r => ({
+          id: r.id || Math.random().toString(36).slice(2),
+          section: normalizeSection(r.subject || r.section),
+          chapter: (r.chapter || r.topic || "General").trim(),
+          topic: (r.topic || r.chapter || "General").trim(),
+          difficulty: (r.difficulty || "medium").toLowerCase(),
+          q: r.question || r.q,
+          hi: r.question_hi || r.hi || "",
+          options: [r.option_a || r.a || "", r.option_b || r.b || "", r.option_c || r.c || "", r.option_d || r.d || ""],
+          ans: Number(r.answer_index ?? r.ans ?? 0),
+          note: r.explanation || r.note || "Updated from Google Sheet."
+        }));
+      if (parsed.length > 0) {
+        sheetQuestions = parsed;
+        localStorage.setItem("jarvis_sheet_bank", JSON.stringify(sheetQuestions));
+        if (statusEl) statusEl.textContent = `● Sheet Live • ${sheetQuestions.length} Q`;
+      } else {
+        if (statusEl) statusEl.textContent = `● Sheet Connected • 0 Q (using backup)`;
+      }
+      if (manual) alert(`Google Sheet synced! Total questions loaded: ${sheetQuestions.length}`);
+    } catch (err) {
+      if (statusEl) statusEl.textContent = sheetQuestions.length
+        ? `● Offline Cache • ${sheetQuestions.length} Q`
+        : `● Study Hub • Offline`;
+      if (manual) alert("Sync failed — internet check karo. Cached questions use ho rahe hain.");
+    }
+    if (syncBtn) syncBtn.textContent = "🔄 Sync";
+    saveState();
+    renderBuilder();
+  }
+
+  function getChaptersForSubject(subject) {
+    const fromSheet = [...new Set(
+      sheetQuestions
+        .filter(q => q.section === subject)
+        .map(q => q.chapter || q.topic)
+        .filter(Boolean)
+    )];
+    const defaults = DEFAULT_CHAPTERS[subject] || [];
+    return [...new Set([...fromSheet, ...defaults])];
+  }
+
+  function shuffleArray(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
   function saveState() {
     localStorage.setItem("sachin_space_v1", JSON.stringify(state));
     document.getElementById("histCount").textContent = state.history.length;
     document.getElementById("homeTestCount").textContent = state.history.length;
+    document.getElementById("homeSheetCount").textContent = sheetQuestions.length;
     const latest = state.history[0];
     document.getElementById("homeAccuracy").textContent = latest ? `${latest.accuracy}%` : "—";
     document.getElementById("homeLeakCount").textContent = buildWeakRadar().length;
@@ -581,6 +706,25 @@
       </button>
     `).join("");
 
+    // Chapter-Wise Filter UI for Sectional (especially Reasoning) & Chapter Test
+    const showChapters = ["sectional", "chapter"].includes(cfg.testType);
+    const chBox = document.getElementById("chapterFilterBox");
+    chBox.classList.toggle("hidden", !showChapters);
+    if (showChapters) {
+      const chapters = getChaptersForSubject(cfg.subject);
+      const sheetSubjCount = sheetQuestions.filter(q => q.section === cfg.subject).length;
+      document.getElementById("chapterBoxTitle").textContent = `📚 ${cfg.subject} — Chapter-Wise Option`;
+      document.getElementById("chapterAvailCount").textContent = sheetSubjCount ? `${sheetSubjCount} Q in Sheet` : "Sheet + Backup";
+      const allSelected = cfg.selectedChapters.length === 0;
+      document.getElementById("chapterChips").innerHTML =
+        `<button class="chip ${allSelected ? 'selected' : ''}" onclick="toggleChapter('ALL')">All Chapters (Mixed)</button>` +
+        chapters.map(ch => {
+          const isSel = cfg.selectedChapters.includes(ch);
+          const cnt = sheetQuestions.filter(q => q.section === cfg.subject && (q.chapter === ch || q.topic === ch)).length;
+          return `<button class="chip ${isSel ? 'selected' : ''}" onclick="toggleChapter('${ch.replace(/'/g, "\\'")}')">${ch}${cnt ? ` (${cnt})` : ""}</button>`;
+        }).join("");
+    }
+
     const special = document.getElementById("modeSpecialBox");
     if (cfg.testType === "pyp") {
       special.className = "trend-box";
@@ -633,7 +777,8 @@
     const effMin = computeEffectiveMinutes(cfg.qCount, cfg.timeMin, cfg.timeMode);
     const paceSec = Math.round((effMin * 60) / cfg.qCount);
     const tName = TEST_TYPES.find(t=>t.id===cfg.testType).name;
-    document.getElementById("cfgSubHead").textContent = `SSC / Competitive • ${tName}${cfg.testType==='pyp'?' ('+cfg.pypYear+')':''}`;
+    const chLabel = (showChapters && cfg.selectedChapters.length) ? ` • ${cfg.selectedChapters.join(", ")}` : "";
+    document.getElementById("cfgSubHead").textContent = `SSC / Competitive • ${tName}${cfg.testType==='pyp'?' ('+cfg.pypYear+')':''}${chLabel}`;
     document.getElementById("cfgTitle").textContent = showSubj ? cfg.subject : tName;
     document.getElementById("cfgSummary").textContent = `${cfg.qCount} Q • ${effMin} min • ${cfg.level} • ${cfg.qCount*2} marks`;
     document.getElementById("paceLabel").textContent = `${paceSec} s a question`;
@@ -644,8 +789,24 @@
     }
   }
 
-  function selectTestType(id) { cfg.testType = id; const t = TEST_TYPES.find(x=>x.id===id); cfg.qCount = t.defQ; cfg.timeMode = "total"; cfg.timeMin = t.defT; renderBuilder(); }
-  function selectSubject(id) { cfg.subject = id; renderBuilder(); }
+  function selectTestType(id) {
+    cfg.testType = id;
+    cfg.selectedChapters = [];
+    const t = TEST_TYPES.find(x=>x.id===id);
+    cfg.qCount = t.defQ; cfg.timeMode = "total"; cfg.timeMin = t.defT;
+    renderBuilder();
+  }
+  function selectSubject(id) { cfg.subject = id; cfg.selectedChapters = []; renderBuilder(); }
+  function toggleChapter(ch) {
+    if (ch === "ALL") {
+      cfg.selectedChapters = [];
+    } else {
+      const idx = cfg.selectedChapters.indexOf(ch);
+      if (idx >= 0) cfg.selectedChapters.splice(idx, 1);
+      else cfg.selectedChapters.push(ch);
+    }
+    renderBuilder();
+  }
   function setPypYear(y) { cfg.pypYear = y; renderBuilder(); }
   function setWeakScope(scope) { cfg.weakScope = scope; renderBuilder(); }
   function setQ(n) { cfg.qCount = Math.max(4, Math.min(200, n)); if (cfg.testType==="full" && cfg.timeMode==="total") cfg.timeMin = Math.max(15, Math.round(cfg.qCount*0.6)); renderBuilder(); }
@@ -677,11 +838,34 @@
     };
     const out = [];
     splits.forEach(sec => {
-      const pool = bank[sec.name] || bank["General Awareness"];
+      let pool = bank[sec.name] || bank["General Awareness"];
+      if (["sectional","chapter"].includes(cfg.testType) && cfg.selectedChapters.length) {
+        const chPool = pool.filter(item => cfg.selectedChapters.includes(item.topic));
+        if (chPool.length) pool = chPool;
+      }
       for (let i = 0; i < sec.q; i++) {
         const item = pool[i % pool.length];
         out.push({ ...item, section: sec.name, part: sec.part });
       }
+    });
+    return out.slice(0, count);
+  }
+
+  function pickFromSheet(splits, count) {
+    if (!sheetQuestions.length) return [];
+    const lvl = cfg.level.toLowerCase();
+    const out = [];
+    splits.forEach(sec => {
+      let pool = sheetQuestions.filter(q => q.section === sec.name);
+      if (["sectional","chapter"].includes(cfg.testType) && cfg.selectedChapters.length) {
+        pool = pool.filter(q => cfg.selectedChapters.includes(q.chapter) || cfg.selectedChapters.includes(q.topic));
+      }
+      if (lvl !== "mixed") {
+        const lvlPool = pool.filter(q => q.difficulty === lvl);
+        if (lvlPool.length) pool = lvlPool;
+      }
+      const picked = shuffleArray(pool).slice(0, sec.q);
+      picked.forEach(q => out.push({ ...q, part: sec.part, section: sec.name }));
     });
     return out.slice(0, count);
   }
@@ -692,17 +876,27 @@
     const effMin = computeEffectiveMinutes(cfg.qCount, cfg.timeMin, cfg.timeMode);
     const splits = calcSectionSplit(cfg.qCount, effMin);
     const modeObj = TEST_TYPES.find(t=>t.id===cfg.testType);
+    const chSuffix = (["sectional","chapter"].includes(cfg.testType) && cfg.selectedChapters.length)
+      ? ` (${cfg.selectedChapters.join(", ")})`
+      : "";
     const label = cfg.testType === "full" ? "Full Mock (4 Sections)" :
       cfg.testType === "pyp" ? `PYP ${cfg.pypYear} Archive` :
       cfg.testType === "analyse" ? "5-Year PYP Trend Set" :
       cfg.testType === "weak" ? (cfg.weakScope === "all" ? "All-Subject Weak Rescue Mock" : `${cfg.subject} Weak Patch`) :
-      ["sectional","chapter"].includes(cfg.testType) ? cfg.subject : modeObj.name;
+      ["sectional","chapter"].includes(cfg.testType) ? `${cfg.subject}${chSuffix}` : modeObj.name;
 
     try {
-      if (state.apiKey && cfg.qCount <= 40) {
+      // 1) Try Google Sheet Bank first
+      const fromSheet = pickFromSheet(splits, cfg.qCount);
+      if (fromSheet.length >= Math.min(cfg.qCount, 4)) {
+        activeQuestions = fromSheet;
+      } else if (state.apiKey && cfg.qCount <= 40) {
+        // 2) Fallback to Gemini API if key exists
         const planStr = splits.map(s => `${s.part}:${s.name}=${s.q}Q`).join(", ");
-        const focusNote = cfg.testType === "weak" ? ` Prioritize weak topics: ${cfg.selectedWeakTopics.join(", ")}.` : "";
-        const prompt = `Create EXACTLY ${cfg.qCount} exam-grade SSC/HSSC MCQs for "${label}" (${planStr}), difficulty "${cfg.level}".${focusNote} Return ONLY JSON array: [{"part":"A","section":"Reasoning","q":"...","hi":"...","options":["A","B","C","D"],"ans":0,"topic":"subtopic","note":"concise explanation"}]`;
+        const focusNote = cfg.testType === "weak"
+          ? ` Prioritize weak topics: ${cfg.selectedWeakTopics.join(", ")}.`
+          : (cfg.selectedChapters.length ? ` Focus strictly on chapters: ${cfg.selectedChapters.join(", ")}.` : "");
+        const prompt = `Create EXACTLY ${cfg.qCount} exam-grade SSC/HSSC MCQs for "${label}" (${planStr}), difficulty "${cfg.level}".${focusNote} Return ONLY JSON array: [{"part":"A","section":"${cfg.subject}","q":"...","hi":"...","options":["A","B","C","D"],"ans":0,"topic":"subtopic","note":"concise explanation"}]`;
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
           method: "POST", headers: {"Content-Type":"application/json"},
           body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
@@ -711,6 +905,7 @@
         const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
         activeQuestions = JSON.parse(raw.replace(/```json|```/g,"").trim());
       } else {
+        // 3) Offline backup
         activeQuestions = fallbackQuestions(splits, cfg.qCount);
       }
     } catch (e) {
@@ -886,6 +1081,7 @@
   applyNight();
   saveState();
   renderBuilder();
+  syncSheetQuestions(false); // Auto-update from Google Sheet on load
 </script>
 </body>
 </html>
