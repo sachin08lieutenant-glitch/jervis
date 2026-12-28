@@ -296,6 +296,26 @@
     .section-card,.builder-card,.home-stat{box-shadow:0 12px 36px rgba(0,0,0,.2)}
     a.pill-btn{text-decoration:none}
 
+  
+/* Calm, light navigation and selectable accent palettes */
+:root{--primary:#56836d;--primary-dark:#3f6955}
+.brand-home{display:block;text-decoration:none;color:inherit;padding:4px 9px;border-radius:12px;transition:background .15s}
+.brand-home:hover{background:#edf3ef}
+.topbar{background:rgba(248,250,248,.96)!important;border-bottom:1px solid #dce6df!important;color:#263b31!important;box-shadow:0 4px 18px rgba(31,56,43,.06)}
+.brand-title{color:#243c30!important;letter-spacing:.015em}
+.brand-sub{color:#668b74!important}
+.home-icon-btn,.icon-circle,.pill-btn{background:#f0f4f1!important;color:#344b3c!important;border-color:#dce6df!important}
+.home-icon-btn:hover,.home-icon-btn.active,.pill-btn:hover,.pill-btn.active{background:var(--primary)!important;color:#fff!important;border-color:var(--primary)!important}
+.palette-picker{display:flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid #dce6df;border-radius:999px;background:#f7f9f7}
+.palette-picker button{width:17px;height:17px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #cbd5ce;padding:0}
+.palette-picker button[data-palette="sage"]{background:#6d967b}.palette-picker button[data-palette="ocean"]{background:#5b91ad}.palette-picker button[data-palette="lavender"]{background:#8c80b8}.palette-picker button[data-palette="peach"]{background:#c98268}
+.palette-picker button.selected{box-shadow:0 0 0 2px #334b3b}
+body[data-palette="sage"]{--primary:#56836d;--primary-dark:#3f6955;--green:#56836d;--blue:#6488a0}
+body[data-palette="ocean"]{--primary:#397e9b;--primary-dark:#28627b;--green:#398b83;--blue:#5c82ad}
+body[data-palette="lavender"]{--primary:#786aa6;--primary-dark:#5f528a;--green:#6f9380;--blue:#786aa6}
+body[data-palette="peach"]{--primary:#b8755e;--primary-dark:#965b48;--green:#789477;--blue:#6d8da3}
+@media(max-width:640px){.brand-home{padding-left:2px}.palette-picker{gap:5px;padding:5px 7px}}
+
   </style>
 </head>
 <body>
@@ -307,17 +327,14 @@
           <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
         </svg>
       </button>
-      <div>
-        <div class="brand-title">JERVIS</div>
-        <div class="brand-sub" id="sheetStatusText">● STUDY & PROGRESS OS • Connecting Sheet...</div>
-      </div>
+      <a class="brand-home" href="index.html" aria-label="Jervis home"><div class="brand-title">JERVIS</div><div class="brand-sub" id="sheetStatusText">● STUDY & PROGRESS OS • Connecting Sheet...</div></a>
     </div>
     <div class="nav-actions">
       <button class="pill-btn" id="syncBtn" onclick="syncSheetQuestions(true)">🔄 Sync</button>
       <button class="pill-btn" id="tabBuild" onclick="showView('build')">+ Mock Studio</button>
       <button class="pill-btn" id="tabHistory" onclick="showView('history')">Mock Reports (<span id="histCount">0</span>)</button>
       <a class="pill-btn" href="progress.html" style="text-decoration:none;">◫ Progress</a>
-      <button class="icon-circle" id="nightBtn" title="Night Mode" onclick="toggleNight()">🌙</button>
+      <div class="palette-picker" aria-label="Choose colour palette"><button type="button" data-palette="sage" title="Sage" aria-label="Sage palette"></button><button type="button" data-palette="ocean" title="Ocean" aria-label="Ocean palette"></button><button type="button" data-palette="lavender" title="Lavender" aria-label="Lavender palette"></button><button type="button" data-palette="peach" title="Peach" aria-label="Peach palette"></button></div><button class="icon-circle" id="nightBtn" title="Night Mode" onclick="toggleNight()">🌙</button>
       <button class="pill-btn" onclick="openSettings()">⚙ API</button>
     </div>
   </header>
@@ -1189,5 +1206,14 @@
   renderBuilder();
   syncSheetQuestions(false); // Auto-update from Google Sheet on load
 </script>
+
+  // Palette selection is shared with the Progress page.
+  (function(){
+    const key='jervis_palette_v1',valid=['sage','ocean','lavender','peach'];
+    function apply(name){if(!valid.includes(name))name='sage';document.body.dataset.palette=name;document.querySelectorAll('[data-palette]').forEach(b=>b.classList.toggle('selected',b.dataset.palette===name));try{localStorage.setItem(key,name)}catch(e){}}
+    document.querySelectorAll('.palette-picker [data-palette]').forEach(b=>b.addEventListener('click',()=>apply(b.dataset.palette)));
+    let saved='sage';try{saved=localStorage.getItem(key)||'sage'}catch(e){}apply(saved);
+  })();
+
 </body>
 </html>
