@@ -1283,7 +1283,7 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
     launch.addEventListener("click",()=>panel.classList.contains("hidden")?open():close());
     document.getElementById("aiClose").addEventListener("click",close);
     function reportSummary(){
-      const hist=Array.isArray(state.history)?state.history:[], recent=hist.slice(0,10), topics={};
+      const hist=Array.isArray(state.history)?state.history:[], recent=hist.slice(-10), topics={};
       recent.forEach(r=>(r.solutions||[]).forEach(x=>{const k=x.topic||x.section||"Other";topics[k]??={right:0,total:0};topics[k].total++;if(x.isRight)topics[k].right++}));
       const weak=Object.entries(topics).map(([topic,v])=>({topic,accuracy:Math.round(v.right/v.total*100),attempts:v.total})).sort((a,b)=>a.accuracy-b.accuracy).slice(0,8);
       return {tests:hist.length,recent:recent.map(r=>({title:r.title,date:r.date,accuracy:r.accuracy,score:r.score,maxScore:r.maxScore,right:r.right,wrong:r.wrong,skip:r.skip,sections:r.secStats})),topics:weak};
