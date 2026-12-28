@@ -1,1 +1,87 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JERVIS — Revision</title><style>body{margin:0;background:#071321;color:#e8f5ff;font:15px system-ui}main{max-width:850px;margin:35px auto;padding:18px}.card{background:#0d2032;border:1px solid #1d3b52;border-radius:16px;padding:18px;margin:12px 0}select,button{background:#102b40;color:#e8f5ff;border:1px solid #31536b;padding:10px;border-radius:9px;margin:5px}button{cursor:pointer}.q{font-size:19px;line-height:1.5}.opt{display:block;width:100%;text-align:left;margin:8px 0}.muted{color:#91a9bc}a{color:#42d9ef}</style></head><body><main><a href="index.html">← Home</a><h1>Smart Revision Desk</h1><p class="muted">Chapter-wise practice and a local wrong-question review list using your existing JERVIS question bank.</p><section class="card"><select id="subject"><option value="">All subjects</option></select><select id="chapter"><option value="">All chapters</option></select><button id="start">Start 10-question practice</button><button id="wrong">Review mistakes</button><p id="status" class="muted">Loading question bank…</p></section><section class="card"><div id="quiz">Choose a chapter to begin.</div></section><section class="card"><h2>Wrong questions</h2><div id="mistakes" class="muted">No mistakes saved yet.</div><button id="clear">Clear review list</button></section></main><script>let bank=[],run=[],at=0,wrong=[];try{wrong=JSON.parse(localStorage.getItem('jervis_wrong_questions_v1')||'[]')}catch(e){}const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));async function load(){try{let r=await fetch('/question-bank.json');let d=await r.json();bank=(d.questions||d).filter(q=>q.q&&Array.isArray(q.options)&&Number.isInteger(Number(q.ans)));let ss=[...new Set(bank.map(q=>q.subject||q.section||'General'))];ss.forEach(x=>$('subject').add(new Option(x,x)));chapters();$('status').textContent=bank.length+' questions loaded.'}catch(e){$('status').textContent='Question bank unavailable. Open this page on the deployed JERVIS site.'}drawWrong()}function chapters(){let s=$('subject').value,c=$('chapter');c.innerHTML='<option value="">All chapters</option>';[...new Set(bank.filter(q=>!s||(q.subject||q.section)===s).map(q=>q.chapter||q.topic||'General'))].forEach(x=>c.add(new Option(x,x)))}$('subject').onchange=chapters;function start(rows){run=rows.sort(()=>Math.random()-.5).slice(0,10);at=0;show()}function show(){if(!run.length){$('quiz').textContent='No matching questions found.';return}let q=run[at];$('quiz').innerHTML='<div class="muted">'+esc(q.subject||q.section||'')+' · '+esc(q.chapter||q.topic||'')+' · '+(at+1)+'/'+run.length+'</div><p class="q">'+esc(q.q)+'</p>'+q.options.map((x,i)=>'<button class="opt" data-i="'+i+'">'+String.fromCharCode(65+i)+'. '+esc(x)+'</button>').join('')+'<div id="feedback"></div><button id="next" hidden>Next →</button>';$('quiz').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{let i=Number(b.dataset.i),ok=i===Number(q.ans);if(!ok&&!wrong.includes(q.id)){wrong.push(q.id);localStorage.setItem('jervis_wrong_questions_v1',JSON.stringify(wrong));drawWrong()}$('quiz').querySelectorAll('[data-i]').forEach(x=>x.disabled=true);$('feedback').innerHTML='<p>'+(ok?'Correct':'Review this one')+' — Answer: '+esc(q.options[Number(q.ans)])+'</p><p class="muted">'+esc(q.note||'')+'</p>';$('next').hidden=false});$('next').onclick=()=>{at++;show()}}function drawWrong(){$('mistakes').innerHTML=wrong.length?wrong.map(id=>{let q=bank.find(x=>String(x.id)===String(id));return q?'<p>'+esc(q.q)+' <span class="muted">('+esc(q.chapter||q.topic||'')+')</span></p>':'<p>Saved question ID: '+esc(id)+'</p>'}).join(''):'No mistakes saved yet.'}$('start').onclick=()=>start(bank.filter(q=>(!$('subject').value||(q.subject||q.section)===$('subject').value)&&(!$('chapter').value||(q.chapter||q.topic)===$('chapter').value)));$('wrong').onclick=()=>start(bank.filter(q=>wrong.includes(q.id)));$('clear').onclick=()=>{wrong=[];localStorage.removeItem('jervis_wrong_questions_v1');drawWrong()};load();</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071321"><title>JERVIS — Smart Revision Desk</title>
+<style>
+:root{color-scheme:dark;--bg:#071321;--card:#0d2032;--line:#1d3b52;--txt:#e8f5ff;--muted:#91a9bc;--cyan:#42d9ef;--green:#46d6a2;--red:#ff8181}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#123b51,transparent 32rem),var(--bg);color:var(--txt);font:15px system-ui,sans-serif}
+main{max-width:850px;margin:28px auto;padding:16px 18px 60px}a{color:var(--cyan);text-decoration:none}.muted{color:var(--muted);line-height:1.6}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:13px 0}
+select,button{font:inherit;background:#102b40;color:var(--txt);border:1px solid #31536b;padding:10px 12px;border-radius:9px;margin:5px 5px 5px 0}button{cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}
+.primary{background:linear-gradient(100deg,#087f9c,#3d61c9);border:0}.opt{display:block;width:100%;text-align:left;margin:9px 0;padding:13px}.opt.correct{border-color:var(--green);background:#12382f}.opt.incorrect{border-color:var(--red);background:#3a2028}
+.q{font-size:19px;line-height:1.55}.meta{font-size:12px;color:var(--muted)}.bar{height:7px;background:#20374b;border-radius:9px;overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));width:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mistake{border-top:1px solid var(--line);padding:12px 0}.feedback{line-height:1.6}.score{font-size:30px;color:var(--cyan);font-weight:850}
+</style></head>
+<body><main>
+<a href="index.html">← JERVIS Home</a>
+<h1>Smart Revision Desk</h1>
+<p class="muted">Practise a topic, get instant feedback, and keep a personal list of questions to revisit. Your revision list is stored in this browser.</p>
+<section class="card">
+<div class="row"><label for="subject">Subject</label><select id="subject"><option value="">All subjects</option></select><label for="chapter">Chapter</label><select id="chapter"><option value="">All chapters</option></select></div>
+<div class="row"><button class="primary" id="start">Start 10-question practice</button><button id="wrong">Practise saved mistakes</button></div>
+<p id="status" class="muted" role="status">Loading question bank…</p>
+</section>
+<section class="card" aria-live="polite"><div id="quiz">Choose a chapter to begin.</div></section>
+<section class="card"><h2>Questions to revisit</h2><p class="muted">Questions you answer incorrectly are saved here.</p><div id="mistakes" class="muted">No mistakes saved yet.</div><button id="clear">Clear review list</button></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),KEY='jervis_wrong_questions_v1';
+let bank=[],run=[],at=0,score=0,answered=false,wrong=[];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function saveWrong(){localStorage.setItem(KEY,JSON.stringify(wrong))}
+async function load(){
+ try{
+  const response=await fetch('./question-bank.json',{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const data=await response.json();
+  const rows=Array.isArray(data)?data:data.questions;
+  if(!Array.isArray(rows))throw new Error('Unexpected question-bank format');
+  bank=rows.filter(q=>q&&q.q&&Array.isArray(q.options)&&q.options.length>1&&Number.isInteger(Number(q.ans))&&Number(q.ans)>=0&&Number(q.ans)<q.options.length);
+  bank=bank.map((q,i)=>({...q,id:String(q.id??('revision-'+i))}));
+  const subjects=[...new Set(bank.map(q=>q.subject||q.section||'General'))].sort();
+  subjects.forEach(x=>$('subject').add(new Option(x,x)));
+  chapters();$('status').textContent=bank.length+' usable questions loaded.';
+ }catch(e){$('status').textContent='Could not load question-bank.json. '+e.message}
+ drawWrong();
+}
+function chapters(){
+ const subject=$('subject').value,select=$('chapter');select.innerHTML='<option value="">All chapters</option>';
+ [...new Set(bank.filter(q=>!subject||(q.subject||q.section||'General')===subject).map(q=>q.chapter||q.topic||'General'))].sort().forEach(x=>select.add(new Option(x,x)));
+}
+$('subject').onchange=chapters;
+function start(rows){
+ if(!rows.length){$('quiz').innerHTML='<p>No questions match this selection yet. Try another subject or chapter.</p>';return}
+ run=[...rows].sort(()=>Math.random()-.5).slice(0,10);at=0;score=0;answered=false;show();
+}
+function show(){
+ if(at>=run.length){finish();return}
+ const q=run[at];
+ $('quiz').innerHTML='<div class="meta">'+esc(q.subject||q.section||'General')+' · '+esc(q.chapter||q.topic||'General')+' · Question '+(at+1)+' of '+run.length+'</div><div class="bar"><i style="width:'+Math.round(at/run.length*100)+'%"></i></div><p class="q">'+esc(q.q)+'</p><div id="options">'+q.options.map((x,i)=>'<button class="opt" data-i="'+i+'">'+String.fromCharCode(65+i)+'. '+esc(x)+'</button>').join('')+'</div><div id="feedback" class="feedback" aria-live="polite"></div><button id="next" class="primary" hidden>'+(at===run.length-1?'See results':'Next question →')+'</button>';
+ $('quiz').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>answer(Number(b.dataset.i)));
+ $('next').onclick=()=>{at++;show()};
+}
+function answer(choice){
+ if(answered)return;answered=true;
+ const q=run[at],correct=choice===Number(q.ans);if(correct)score++;
+ if(!correct&&!wrong.includes(q.id)){wrong.push(q.id);saveWrong();drawWrong()}
+ $('quiz').querySelectorAll('[data-i]').forEach((b,i)=>{b.disabled=true;if(i===Number(q.ans))b.classList.add('correct');if(i===choice&&!correct)b.classList.add('incorrect')});
+ $('feedback').innerHTML='<p><b>'+(correct?'Correct ✓':'Not quite — review this answer')+'</b></p><p>Correct answer: '+esc(q.options[Number(q.ans)])+'</p>'+(q.note?'<p class="muted">'+esc(q.note)+'</p>':'');
+ $('next').hidden=false;
+}
+function finish(){
+ const pct=Math.round(score/run.length*100);
+ $('quiz').innerHTML='<div class="meta">PRACTICE COMPLETE</div><div class="score">'+score+' / '+run.length+'</div><h2>'+pct+'% accuracy</h2><p class="muted">'+(pct>=80?'Good work. Keep revisiting the questions you found difficult.': 'Review the explanations, then try another short practice set.')+'</p><div class="bar"><i style="width:100%"></i></div><button class="primary" id="again">Try another set</button> <button id="review">Practise saved mistakes</button>';
+ $('again').onclick=()=>start(bank.filter(q=>(!$('subject').value||(q.subject||q.section||'General')===$('subject').value)&&(!$('chapter').value||(q.chapter||q.topic||'General')===$('chapter').value)));
+ $('review').onclick=()=>start(bank.filter(q=>wrong.includes(q.id)));
+}
+function drawWrong(){
+ const found=wrong.map(id=>bank.find(q=>q.id===id)).filter(Boolean);
+ $('mistakes').innerHTML=found.length?found.map(q=>'<div class="mistake"><b>'+esc(q.q)+'</b><p class="meta">'+esc(q.subject||q.section||'General')+' · '+esc(q.chapter||q.topic||'General')+'</p><p class="muted">Answer: '+esc(q.options[Number(q.ans)])+'</p>'+(q.note?'<p class="muted">'+esc(q.note)+'</p>':'')+'</div>').join(''):'No mistakes saved yet.';
+}
+$('start').onclick=()=>start(bank.filter(q=>(!$('subject').value||(q.subject||q.section||'General')===$('subject').value)&&(!$('chapter').value||(q.chapter||q.topic||'General')===$('chapter').value)));
+$('wrong').onclick=()=>start(bank.filter(q=>wrong.includes(q.id)));
+$('clear').onclick=()=>{wrong=[];saveWrong();drawWrong()};
+try{const saved=JSON.parse(localStorage.getItem(KEY)||'[]');wrong=Array.isArray(saved)?saved.map(String):[]}catch(e){wrong=[]}
+load();
+</script></body></html>
