@@ -690,7 +690,9 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
     history: [], studyLog: {}
   }));
 
-  let sheetQuestions = JSON.parse(localStorage.getItem("jarvis_sheet_bank") || "[]");
+  // Clear the retired Google Sheet bank; keep only the fresh built-in bank.
+  localStorage.removeItem("jarvis_sheet_bank");
+  let sheetQuestions = [];
   let builtInQuestions = [];
   async function loadBuiltInQuestionBank() {
     try {
@@ -899,14 +901,14 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
   }
 
   function getChaptersForSubject(subject) {
-    const fromSheet = [...new Set(
-      sheetQuestions
-        .filter(q => q.section === subject)
+    const fromBuiltIn = [...new Set(
+      builtInQuestions
+        .filter(q => (q.section || q.part || q.subject) === subject)
         .map(q => q.chapter || q.topic)
         .filter(Boolean)
     )];
     const defaults = DEFAULT_CHAPTERS[subject] || [];
-    return [...new Set([...fromSheet, ...defaults])];
+    return [...new Set([...fromBuiltIn, ...defaults])];
   }
 
   function shuffleArray(arr) {
@@ -922,7 +924,7 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
     localStorage.setItem("sachin_space_v1", JSON.stringify(state));
     document.getElementById("histCount").textContent = state.history.length;
     document.getElementById("homeTestCount").textContent = state.history.length;
-    document.getElementById("homeSheetCount").textContent = sheetQuestions.length;
+    document.getElementById("homeSheetCount").textContent = builtInQuestions.length;
     const latest = state.history[0];
     document.getElementById("homeAccuracy").textContent = latest ? `${latest.accuracy}%` : "—";
     document.getElementById("homeLeakCount").textContent = buildWeakRadar().length;
@@ -1180,7 +1182,7 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
     const lvl = cfg.level.toLowerCase();
     const out = [];
     splits.forEach(sec => {
-      let pool = sheetQuestions.concat(builtInQuestions).filter(q => (q.section || q.part || q.subject) === sec.name);
+      let pool = builtInQuestions.filter(q => (q.section || q.part || q.subject) === sec.name);
       if (["sectional","chapter"].includes(cfg.testType) && cfg.selectedChapters.length) {
         pool = pool.filter(q => cfg.selectedChapters.includes(q.chapter) || cfg.selectedChapters.includes(q.topic));
       }
@@ -1469,7 +1471,7 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
   document.getElementById("studyStartBtn").textContent="Start";
   saveState();
   renderBuilder();
-  syncSheetQuestions(false); // Auto-update from Google Sheet on load
+  // Retired Google Sheet question bank is no longer auto-synced.
   loadBuiltInQuestionBank();
 </script>
 
