@@ -29,7 +29,7 @@ const $=id=>document.getElementById(id);let data={};try{data=JSON.parse(localSto
 const hist=Array.isArray(data.history)?data.history:[];const avg=hist.length?Math.round(hist.reduce((s,x)=>s+(Number(x.accuracy)||0),0)/hist.length):null;
 $('tests').textContent=hist.length;$('accuracy').textContent=avg===null?'—':avg+'%';$('sessions').textContent=Object.keys(data.studyLog||{}).length;
 $('greeting').textContent='Welcome back'+(data.userName?', '+data.userName:'')+'. Let’s make today count.';
-const target=JSON.parse(localStorage.getItem('jervis_target_v1')||'{}');$('exam').value=target.exam||'';$('examDate').value=target.date||'';
+let target={};try{target=JSON.parse(localStorage.getItem('jervis_target_v1')||'{}')}catch(e){}$('exam').value=target.exam||'';$('examDate').value=target.date||'';
 function countdown(){if(!$('examDate').value){$('countdown').textContent='—';return}const days=Math.ceil((new Date($('examDate').value+'T00:00:00')-new Date(new Date().toDateString()))/86400000);$('countdown').textContent=days<0?'Past':days===0?'Today':days+' days'}
 countdown();$('saveTarget').onclick=()=>{const t={exam:$('exam').value,date:$('examDate').value};localStorage.setItem('jervis_target_v1',JSON.stringify(t));$('targetStatus').textContent='Saved on this device';countdown()};
 $('subjectSearch').oninput=()=>{const q=$('subjectSearch').value.toLowerCase();document.querySelectorAll('.subject').forEach(a=>a.style.display=a.textContent.toLowerCase().includes(q)?'':'none')};
