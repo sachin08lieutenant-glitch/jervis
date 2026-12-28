@@ -316,7 +316,49 @@ body[data-palette="lavender"]{--primary:#786aa6;--primary-dark:#5f528a;--green:#
 body[data-palette="peach"]{--primary:#b8755e;--primary-dark:#965b48;--green:#789477;--blue:#6d8da3}
 @media(max-width:640px){.brand-home{padding-left:2px}.palette-picker{gap:5px;padding:5px 7px}}
 
-  </style>
+  
+/* JERVIS calm design system — consistent, soft and readable */
+:root{
+ --primary:#668b76;--primary-dark:#4f715f;--accent:#668b76;
+ --bg:#f3f6f2;--card:#ffffff;--soft:#edf2ed;--text:#26382f;
+ --muted:#718078;--border:#dce6dd;--green:#648b72;--red:#c87575;
+ --blue:#6d91a4;--amber:#bd9660;
+}
+body{background:radial-gradient(ellipse at 8% 0%,rgba(172,199,179,.25),transparent 34rem),radial-gradient(ellipse at 94% 8%,rgba(188,205,220,.22),transparent 32rem),var(--bg);color:var(--text);transition:background .35s ease,color .25s ease}
+.topbar{background:rgba(250,252,249,.88);color:var(--text);border-color:var(--border);box-shadow:0 5px 22px rgba(44,67,52,.055);backdrop-filter:blur(18px)}
+.brand-title{color:var(--text)}.brand-sub{color:var(--primary)}
+.home-icon-btn,.icon-circle,.pill-btn{background:var(--soft);color:var(--text);border-color:var(--border)}
+.home-icon-btn:hover,.home-icon-btn.active,.pill-btn:hover,.pill-btn.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.section-card,.builder-card,.home-stat,.kpi,.split-box,.sol-item,.hist-item,.opt-card,.modal-box{background:var(--card);border-color:var(--border);color:var(--text);box-shadow:0 8px 26px rgba(43,65,50,.045)}
+.section-card,.builder-card,.home-stat,.opt-card,.kpi,.hist-item{border-radius:18px}
+.timer-card,.builder-head{background:linear-gradient(135deg,#789b84 0%,#648b82 52%,#718da2 100%);border:1px solid rgba(255,255,255,.45);box-shadow:0 16px 38px rgba(91,130,105,.17)}
+.primary-btn{background:linear-gradient(110deg,var(--primary-dark),var(--primary));box-shadow:0 5px 14px rgba(83,123,96,.16)}
+.home-stat b,.kpi b,.timer-box,.opt-meta,.split-box span{color:var(--primary)}
+.opt-card.selected,.opt-radio.checked{background:color-mix(in srgb,var(--primary) 9%,var(--card));border-color:var(--primary)}
+.inline-input,.modal-box input,select,input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea{border-color:var(--border);border-radius:11px}
+button,select,input,textarea{transition:background-color .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease,transform .2s ease}
+button:hover{filter:saturate(1.04)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 28%,transparent);outline-offset:2px}
+.opt-card:hover,.home-stat:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--primary) 55%,var(--border))}
+.chip,.mode-switch,.split-grid,.trend-box,.weak-panel,.palette-panel,.exam-subbar{background:var(--soft);border-color:var(--border);color:var(--text)}
+.chip.selected,.mode-switch button.active,.part-tab.active{background:var(--primary);border-color:var(--primary);color:white}
+.exam-shell{background:var(--bg);color:var(--text)}
+.exam-top,.q-head{border-color:var(--border)}
+.palette-panel{border-color:var(--border)}
+.p-btn{background:var(--blue)}.p-btn.answered{background:var(--green)}
+.tag.weak{background:#f8e9e8;color:#a65353}.tag.strong{background:#e5f0e7;color:#477353}.tag.slow{background:#f5eee1;color:#94713d}
+.mark-badge{background:#e4efe6;color:#477353}
+body.night{--primary:#8eb69a;--primary-dark:#6e9b7b;--accent:#8eb69a;--bg:#17221d;--card:#202e26;--soft:#293a30;--text:#e7efe8;--muted:#a5b6aa;--border:#3a5142;--green:#8eb69a;--blue:#8aa9b9;--amber:#d5b477; background:radial-gradient(ellipse at 8% 0%,rgba(88,125,98,.18),transparent 34rem),var(--bg)}
+body.night .topbar{background:rgba(27,40,32,.9);color:var(--text)}
+body.night .brand-title{color:var(--text)}
+body.night .timer-card,body.night .builder-head{background:linear-gradient(135deg,#385c48,#365c5a 55%,#3d526b)}
+body[data-palette="sage"]{--primary:#668b76;--primary-dark:#4f715f;--accent:#668b76;--green:#648b72;--blue:#6d91a4}
+body[data-palette="ocean"]{--primary:#5e8da2;--primary-dark:#426e83;--accent:#5e8da2;--green:#648e88;--blue:#6f91b5}
+body[data-palette="lavender"]{--primary:#8278a8;--primary-dark:#665c8b;--accent:#8278a8;--green:#789785;--blue:#8b83b3}
+body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd806c;--green:#829779;--blue:#7895a5}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+</style>
 </head>
 <body>
 
@@ -548,8 +590,8 @@ body[data-palette="peach"]{--primary:#b8755e;--primary-dark:#965b48;--green:#789
   <div class="modal-bg hidden" id="settingsModal">
     <div class="modal-box">
       <h3 style="margin-top:0;">⚙ API Setup</h3>
-      <label class="muted">Gemini API Key (Live AI Questions)</label>
-      <input id="apiKeyInput" type="password" placeholder="AIza..." />
+      <label class="muted">AI question-generation key (optional)</label>
+      <input id="apiKeyInput" type="password" placeholder="Paste API key" />
       <label class="muted">Name</label>
       <input id="userNameInput" type="text" placeholder="Sachin" />
       <div style="display:flex; gap:8px;">
