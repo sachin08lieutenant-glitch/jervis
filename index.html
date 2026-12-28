@@ -687,7 +687,12 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
     weakScope: "all", selectedWeakTopics: [],
     qCount: 100, level: "Mixed", timeMin: 60, timeMode: "total"
   };
-  let studySec = 0, studyInterval = null;
+  const localDayKey = (d=new Date()) => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const savedStudySession = state.studySession && typeof state.studySession === "object" ? state.studySession : {};
+  let studySec = Math.max(0, Number(savedStudySession.seconds) || 0), studyInterval = null;
+  let studyLoggedSeconds = Math.max(0, Number(savedStudySession.loggedSeconds) || 0);
+  let studySessionDay = savedStudySession.day || localDayKey();
+  let studySaveTick = 0;
   let activeQuestions = [], answers = {}, statuses = {}, qTimeSpent = {};
   let currentIdx = 0, totalSecLeft = 0, mainTimer = null, qTimer = null, paused = false, fontSize = 16;
 
@@ -796,11 +801,11 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
     const latest = state.history[0];
     document.getElementById("homeAccuracy").textContent = latest ? `${latest.accuracy}%` : "—";
     document.getElementById("homeLeakCount").textContent = buildWeakRadar().length;
-    const today = new Date().toISOString().slice(0,10);
+    const today = localDayKey();
     const tc = state.history.filter(h => h.date.slice(0,10) === today).length;
     const el = document.getElementById("todayCount");
     if (el) el.textContent = `${tc} tests today`;
-    const mins = Math.round((state.studyLog[today] || 0) / 60);
+    const mins = Math.round(((state.studyLog[today] || 0) + (studySessionDay===today ? Math.max(0,studySec-studyLoggedSeconds) : 0)) / 60);
     document.getElementById("todayStudyMin").textContent = `${mins} min`;
   }
 
@@ -810,29 +815,29 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
   }
   function toggleNight() { state.night = !state.night; applyNight(); saveState(); }
 
+  function paintStudyTimer() {
+    const h=String(Math.floor(studySec/3600)).padStart(2,"0"),m=String(Math.floor((studySec%3600)/60)).padStart(2,"0"),s=String(studySec%60).padStart(2,"0");
+    const display=document.getElementById("studyTimerDisplay");if(display)display.textContent=`${h}:${m}:${s}`;
+  }
+  function persistStudySession() {
+    const delta=Math.max(0,studySec-studyLoggedSeconds);
+    if(delta){state.studyLog[studySessionDay]=(Number(state.studyLog[studySessionDay])||0)+delta;studyLoggedSeconds=studySec;}
+    state.studySession={seconds:studySec,loggedSeconds:studyLoggedSeconds,day:studySessionDay,updatedAt:new Date().toISOString()};
+    saveState();
+  }
   function toggleStudyTimer() {
-    const btn = document.getElementById("studyStartBtn");
-    if (studyInterval) {
-      clearInterval(studyInterval); studyInterval = null; btn.textContent = "Resume";
-    } else {
-      btn.textContent = "Pause";
-      studyInterval = setInterval(() => {
-        studySec++;
-        const h = String(Math.floor(studySec/3600)).padStart(2,"0");
-        const m = String(Math.floor((studySec%3600)/60)).padStart(2,"0");
-        const s = String(studySec%60).padStart(2,"0");
-        document.getElementById("studyTimerDisplay").textContent = `${h}:${m}:${s}`;
-      }, 1000);
-    }
+    const btn=document.getElementById("studyStartBtn");
+    if(studyInterval){clearInterval(studyInterval);studyInterval=null;persistStudySession();btn.textContent="Resume";return;}
+    if(studySessionDay!==localDayKey() && studySec===0)studySessionDay=localDayKey();
+    btn.textContent="Pause";studyInterval=setInterval(()=>{
+      studySec++;paintStudyTimer();studySaveTick++;
+      if(studySaveTick>=10){studySaveTick=0;persistStudySession();}
+    },1000);
   }
   function logAndResetStudy() {
-    clearInterval(studyInterval); studyInterval = null;
-    const today = new Date().toISOString().slice(0,10);
-    state.studyLog[today] = (state.studyLog[today] || 0) + studySec;
-    studySec = 0;
-    document.getElementById("studyTimerDisplay").textContent = "00:00:00";
-    document.getElementById("studyStartBtn").textContent = "Start";
-    saveState();
+    clearInterval(studyInterval);studyInterval=null;persistStudySession();
+    studySec=0;studyLoggedSeconds=0;studySessionDay=localDayKey();state.studySession={seconds:0,loggedSeconds:0,day:studySessionDay,updatedAt:new Date().toISOString()};
+    paintStudyTimer();document.getElementById("studyStartBtn").textContent="Start";saveState();
   }
 
   function buildWeakRadar() {
@@ -1335,6 +1340,8 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
   })();
 
   applyNight();
+  paintStudyTimer();
+  document.getElementById("studyStartBtn").textContent="Start";
   saveState();
   renderBuilder();
   syncSheetQuestions(false); // Auto-update from Google Sheet on load
