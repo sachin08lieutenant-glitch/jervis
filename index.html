@@ -1326,12 +1326,6 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
     document.querySelectorAll("[data-ai-prompt]").forEach(b=>b.addEventListener("click",()=>{input.value=b.dataset.aiPrompt;send(input.value)}));
   })();
 
-  applyNight();
-  saveState();
-  renderBuilder();
-  syncSheetQuestions(false); // Auto-update from Google Sheet on load
-</script>
-
   // Palette selection is shared with the Progress page.
   (function(){
     const key='jervis_palette_v1',valid=['sage','ocean','lavender','peach'];
@@ -1339,6 +1333,12 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
     document.querySelectorAll('.palette-picker [data-palette]').forEach(b=>b.addEventListener('click',()=>apply(b.dataset.palette)));
     let saved='sage';try{saved=localStorage.getItem(key)||'sage'}catch(e){}apply(saved);
   })();
+
+  applyNight();
+  saveState();
+  renderBuilder();
+  syncSheetQuestions(false); // Auto-update from Google Sheet on load
+</script>
 
 </body>
 </html>
