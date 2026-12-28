@@ -1,4 +1,462 @@
 {
   "version": 1,
-  "questions": []
+  "source": "Original practice questions based on the chapter topics in the user's uploaded reasoning reference PDF. Not copied from the PDF.",
+  "questions": [
+    {
+      "id": "reasoning-original-001",
+      "subject": "Reasoning",
+      "section": "Reasoning",
+      "part": "Reasoning",
+      "topic": "Analogy",
+      "chapter": "Analogy",
+      "difficulty": "medium",
+      "q": "Book : Read :: Food : ?",
+      "options": [
+        "Cook",
+        "Eat",
+        "Buy",
+        "Serve"
+      ],
+      "ans": 1,
+      "note": "A book is read; food is eaten.",
+      "source": "Original practice question"
+    },
+    {
+      "id": "reasoning-original-002",
+      "subject": "Reasoning",
+      "section": "Reasoning",
+      "part": "Reasoning",
+      "topic": "Analogy",
+      "chapter": "Analogy",
+      "difficulty": "medium",
+      "q": "Bird : Nest :: Bee : ?",
+      "options": [
+        "Web",
+        "Hive",
+        "Burrow",
+        "Stable"
+      ],
+      "ans": 1,
+      "note": "A bee lives in a hive.",
+      "source": "Original practice question"
+    },
+    {
+      "id": "reasoning-original-003",
+      "subject": "Reasoning",
+      "section": "Reasoning",
+      "part": "Reasoning",
+      "topic": "Number Series",
+      "chapter": "Number Series",
+      "difficulty": "medium",
+      "q": "Find the next number: 3, 8, 15, 24, 35, ?",
+      "options": [
+        "46",
+        "48",
+        "50",
+        "52"
+      ],
+      "ans": 1,
+      "note": "The differences are 5, 7, 9, 11; next is 13, so 48.",
+      "source": "Original practice question"
+    },
+    {
+      "id": "reasoning-original-004",
+      "subject": "Reasoning",
+      "section": "Reasoning",
+      "part": "Reasoning",
+      "topic": "Number Series",
+      "chapter": "Number Series",
+      "difficulty": "medium",
+      "q": "Find the missing number: 2, 6, 18, 54, ?",
+      "options": [
+        "108",
+        "126",
+        "162",
+        "216"
+      ],
+      "ans": 2,
+      "note": "Each term is multiplied by 3.",
+      "source": "Original practice question"
+    },
+    {
+      "id": "reasoning-original-005",
+      "subject": "Reasoning",
+      "section": "Reasoning",
+      "part": "Reasoning",
+      "topic": "Letter Series",
+      "chapter": "Letter Series",
+      "difficulty": "medium",
+      "q": "Choose the next letter: A, D, G, J, ?",
+      "options": [
+        "L",
+        "M",
+        "N",
+        "O"
+      ],
+      "ans": 1,
+      "note": "Each letter advances by three places.",
+      "source": "Original practice question"
+    },
+    {
+      "id": "reasoning-original-006",
+      "subject": "Reasoning",
+      "section": "Reasoning",
+      "part": "Reasoning",
+      "topic": "Letter Series",
+      "chapter": "Letter Series",
+      "difficulty": "medium",
+      "q": "Find the missing pair: AZ, BY, CX, DW, ?",
+      "options": [
+        "EV",
+        "FU",
+        "EW",
+        "FV"
+      ],
+      "ans": 0,
+      "note": "First letters move forward; second letters move backward.",
+      "source": "Original practice question"
+    },
+    {
+      "id": "reasoning-original-007",
+      "subject": "Reasoning",
+      "section": "Reasoning",
+      "part": "Reasoning",
+      "topic": "Coding-Decoding",
+      "chapter": "Coding-Decoding",
+      "difficulty": "medium",
+      "q": "If CAT is coded as DBU, how is DOG coded?",
+      "options": [
+        "EPH",
+        "EOG",
+        "FPH",
+        "DPH"
+      ],
+      "ans": 0,
+      "note": "Each letter is replaced by the next letter.",
+      "source": "Original practice question"
+    },
+    {
+      "id": "reasoning-original-008",
+      "subject": "Reasoning",
+      "section": "Reasoning",
+      "part": "Reasoning",
+      "topic": "Coding-Decoding",
+      "chapter": "Coding-Decoding",
+      "difficulty": "medium",
+      "q": "If TABLE is coded as UBCMF, how is CHAIR coded?",
+      "options": [
+        "DIBJS",
+        "DIBIR",
+        "DHBJS",
+        "EIBJS"
+      ],
+      "ans": 0,
+      "note": "Each letter is shifted one position forward.",
+      "source": "Original practice question"
+    },
+    {
+      "id": "reasoning-original-009",
+      "subject": "Reasoning",
+      "section": "Reasoning",
+      "part": "Reasoning",
+      "topic": "Direction Sense",
+      "chapter": "Direction Sense",
+      "difficulty": "medium",
+      "q": "A person walks 5 km north, then 3 km east. In which direction is the person from the starting point?",
+      "options": [
+        "North-West",
+        "South-East",
+        "North-East",
+        "South-West"
+      ],
+      "ans": 2,
+      "note": "The final position is north and east of the start.",
+      "source": "Original practice question"
+    },
+    {
+      "id": "reasoning-original-010",
+      "subject": "Reasoning",
+      "section": "Reasoning",
+      "part": "Reasoning",
+      "topic": "Direction Sense",
+      "chapter": "Direction Sense",
+      "difficulty": "medium",
+      "q": "Ravi faces east. He turns left, then right, then right again. Which direction is he facing?",
+      "options": [
+        "North",
+        "South",
+        "East",
+        "West"
+      ],
+      "ans": 1,
+      "note": "East → North → East → South.",
+      "source": "Original practice question"
+    },
+    {
+      "id": "reasoning-original-011",
+      "subject": "Reasoning",
+      "section": "Reasoning",
+      "part": "Reasoning",
+      "topic": "Blood Relations",
+      "chapter": "Blood Relations",
+      "difficulty": "medium",
+      "q": "A is the brother of B. B is the mother of C. How is A related to C?",
+      "options": [
+        "Father",
+        "Maternal uncle",
+        "Brother",
+        "Grandfather"
+      ],
+      "ans": 1,
+      "note": "A is the brother of C's mother.",
+      "source": "Original practice question"
+    },
+    {
+      "id": "reasoning-original-012",
+      "subject": "Reasoning",
+      "section": "Reasoning",
+      "part": "Reasoning",
+      "topic": "Blood Relations",
+      "chapter": "Blood Relations",
+      "difficulty": "medium",
+      "q": "P is the daughter of Q. Q is the son of R. How is R related to P?",
+      "options": [
+        "Father",
+        "Mother",
+        "Grandparent",
+        "Sibling"
+      ],
+      "ans": 2,
+      "note": "R is the parent of Q, who is P's parent.",
+      "source": "Original practice question"
+    },
+    {
+      "id": "reasoning-original-013",
+      "subject": "Reasoning",
+      "section": "Reasoning",
+      "part": "Reasoning",
+      "topic": "Odd One Out",
+      "chapter": "Odd One Out",
+      "difficulty": "medium",
+      "q": "Choose the odd one out.",
+      "options": [
+        "Triangle",
+        "Square",
+        "Circle",
+        "Rectangle"
+      ],
+      "ans": 2,
+      "note": "A circle has no straight sides; the others are polygons.",
+      "source": "Original practice question"
+    },
+    {
+      "id": "reasoning-original-014",
+      "subject": "Reasoning",
+      "section": "Reasoning",
+      "part": "Reasoning",
+      "topic": "Odd One Out",
+      "chapter": "Odd One Out",
+      "difficulty": "medium",
+      "q": "Choose the odd number.",
+      "options": [
+        "16",
+        "25",
+        "36",
+        "48"
+      ],
+      "ans": 3,
+      "note": "16, 25 and 36 are perfect squares; 48 is not.",
+      "source": "Original practice question"
+    },
+    {
+      "id": "reasoning-original-015",
+      "subject": "Reasoning",
+      "section": "Reasoning",
+      "part": "Reasoning",
+      "topic": "Syllogism",
+      "chapter": "Syllogism",
+      "difficulty": "medium",
+      "q": "Statements: All roses are flowers. All flowers are plants. Conclusions: I. All roses are plants. II. All plants are roses.",
+      "options": [
+        "Only I follows",
+        "Only II follows",
+        "Both follow",
+        "Neither follows"
+      ],
+      "ans": 0,
+      "note": "Roses are included in flowers, and flowers in plants.",
+      "source": "Original practice question"
+    },
+    {
+      "id": "reasoning-original-016",
+      "subject": "Reasoning",
+      "section": "Reasoning",
+      "part": "Reasoning",
+      "topic": "Syllogism",
+      "chapter": "Syllogism",
+      "difficulty": "medium",
+      "q": "Statements: Some pens are blue. All blue things are colourful. Conclusion: Some pens are colourful.",
+      "options": [
+        "Follows",
+        "Does not follow",
+        "Cannot be determined",
+        "Both true and false"
+      ],
+      "ans": 0,
+      "note": "The pens that are blue must be colourful.",
+      "source": "Original practice question"
+    },
+    {
+      "id": "reasoning-original-017",
+      "subject": "Reasoning",
+      "section": "Reasoning",
+      "part": "Reasoning",
+      "topic": "Inequality",
+      "chapter": "Inequality",
+      "difficulty": "medium",
+      "q": "If A > B, B = C and C > D, which is definitely true?",
+      "options": [
+        "A > D",
+        "D > A",
+        "A = D",
+        "B < D"
+      ],
+      "ans": 0,
+      "note": "A > B = C > D, so A > D.",
+      "source": "Original practice question"
+    },
+    {
+      "id": "reasoning-original-018",
+      "subject": "Reasoning",
+      "section": "Reasoning",
+      "part": "Reasoning",
+      "topic": "Inequality",
+      "chapter": "Inequality",
+      "difficulty": "medium",
+      "q": "If P ≤ Q and Q < R, which relation is certain?",
+      "options": [
+        "P > R",
+        "P < R",
+        "P = R",
+        "R < P"
+      ],
+      "ans": 1,
+      "note": "P is at most Q, and Q is less than R.",
+      "source": "Original practice question"
+    },
+    {
+      "id": "reasoning-original-019",
+      "subject": "Reasoning",
+      "section": "Reasoning",
+      "part": "Reasoning",
+      "topic": "Ranking",
+      "chapter": "Ranking",
+      "difficulty": "medium",
+      "q": "Mira is 12th from the top and 19th from the bottom. How many students are there?",
+      "options": [
+        "29",
+        "30",
+        "31",
+        "32"
+      ],
+      "ans": 1,
+      "note": "Total = 12 + 19 − 1 = 30.",
+      "source": "Original practice question"
+    },
+    {
+      "id": "reasoning-original-020",
+      "subject": "Reasoning",
+      "section": "Reasoning",
+      "part": "Reasoning",
+      "topic": "Ranking",
+      "chapter": "Ranking",
+      "difficulty": "medium",
+      "q": "In a row, Aman is 7th from the left and 11th from the right. How many people are in the row?",
+      "options": [
+        "16",
+        "17",
+        "18",
+        "19"
+      ],
+      "ans": 1,
+      "note": "Total = 7 + 11 − 1 = 17.",
+      "source": "Original practice question"
+    },
+    {
+      "id": "reasoning-original-021",
+      "subject": "Reasoning",
+      "section": "Reasoning",
+      "part": "Reasoning",
+      "topic": "Seating Arrangement",
+      "chapter": "Seating Arrangement",
+      "difficulty": "medium",
+      "q": "Five people sit in a row. K is left of L; M is right of L. Which statement must be true?",
+      "options": [
+        "K is right of M",
+        "K is left of M",
+        "K sits at an end",
+        "M sits at an end"
+      ],
+      "ans": 1,
+      "note": "K is left of L and M is right of L, so K is left of M.",
+      "source": "Original practice question"
+    },
+    {
+      "id": "reasoning-original-022",
+      "subject": "Reasoning",
+      "section": "Reasoning",
+      "part": "Reasoning",
+      "topic": "Calendar",
+      "chapter": "Calendar",
+      "difficulty": "medium",
+      "q": "If today is Wednesday, what day will it be after 17 days?",
+      "options": [
+        "Friday",
+        "Saturday",
+        "Sunday",
+        "Monday"
+      ],
+      "ans": 1,
+      "note": "17 days is 3 days beyond two weeks: Wednesday + 3 = Saturday.",
+      "source": "Original practice question"
+    },
+    {
+      "id": "reasoning-original-023",
+      "subject": "Reasoning",
+      "section": "Reasoning",
+      "part": "Reasoning",
+      "topic": "Clock",
+      "chapter": "Clock",
+      "difficulty": "medium",
+      "q": "What is the smaller angle between the hands of a clock at 3:00?",
+      "options": [
+        "60°",
+        "75°",
+        "90°",
+        "120°"
+      ],
+      "ans": 2,
+      "note": "At 3:00, the hands are three hour marks apart: 90 degrees.",
+      "source": "Original practice question"
+    },
+    {
+      "id": "reasoning-original-024",
+      "subject": "Reasoning",
+      "section": "Reasoning",
+      "part": "Reasoning",
+      "topic": "Statement & Conclusion",
+      "chapter": "Statement & Conclusion",
+      "difficulty": "medium",
+      "q": "Statement: Regular exercise improves stamina. Conclusion I: Exercise can help build endurance. Conclusion II: Everyone who exercises becomes an athlete.",
+      "options": [
+        "Only I follows",
+        "Only II follows",
+        "Both follow",
+        "Neither follows"
+      ],
+      "ans": 0,
+      "note": "Improved stamina supports endurance, but it does not make everyone an athlete.",
+      "source": "Original practice question"
+    }
+  ]
 }
