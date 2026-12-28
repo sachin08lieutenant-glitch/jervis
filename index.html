@@ -443,8 +443,8 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
       <label for="customMockSheetUrl" class="muted">Google link (Sheets, Sites, Docs, etc.)</label>
       <input id="customMockSheetUrl" type="url" placeholder="Paste any Google link" style="width:100%;padding:11px;margin:6px 0 8px;border:1px solid var(--border);border-radius:9px;background:var(--soft);color:var(--text);" />
       <button type="button" class="secondary-btn" style="width:100%;margin-bottom:12px;" onclick="openCustomMockSource()">↗ Open Google link</button>
-      <div class="muted" style="line-height:1.6;margin-bottom:12px;">Required columns: <b>question, option_a, option_b, option_c, option_d, answer_index</b>. Optional: subject/section, topic/chapter, difficulty, question_hi, explanation. answer_index should be 0–3 (or A–D).</div>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><label class="muted">Time (minutes) <input id="customMockMinutes" type="number" min="1" max="300" value="60" style="width:85px;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--soft);color:var(--text);" /></label><button class="primary-btn" style="width:auto;flex:1;min-width:160px;" id="customMockLoadBtn" onclick="loadCustomMock()">Load & Prepare Mock →</button></div>
+      <div class="muted" style="line-height:1.6;margin-bottom:12px;">Google Sheets: required columns <b>question, option_a, option_b, option_c, option_d, answer_index</b>. Published Google Sites: add a table with these same column headers. answer_index: 0–3 or A–D. Private /edit pages cannot be imported.</div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><label class="muted">Time (minutes) <input id="customMockMinutes" type="number" min="1" max="300" value="60" style="width:85px;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--soft);color:var(--text);" /></label><button class="primary-btn" style="width:auto;flex:1;min-width:160px;" id="customMockLoadBtn" onclick="loadCustomMock()">Load Google Sheet →</button><button class="secondary-btn" style="width:auto;flex:1;min-width:160px;" id="customSiteLoadBtn" onclick="loadCustomGoogleSite()">Import Google Site →</button></div>
       <div id="customMockStatus" class="muted" role="status" style="margin-top:10px;"></div>
     </section>
     <div class="section-card">
@@ -802,6 +802,51 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
     if (!["https:", "http:"].includes(url.protocol)) { status.textContent = "Only web links can be opened."; return; }
     window.open(url.href, "_blank", "noopener,noreferrer");
     status.textContent = "Link new tab mein open kar diya. Google Sites/Docs ko yahin se view kar sakte ho; mock import ke liye Google Sheets CSV-compatible format chahiye.";
+  }
+
+  async function loadCustomGoogleSite() {
+    const btn = document.getElementById("customSiteLoadBtn");
+    const status = document.getElementById("customMockStatus");
+    const raw = document.getElementById("customMockSheetUrl").value.trim();
+    const title = document.getElementById("customMockTitle").value.trim() || "Google Sites Mock";
+    const minutes = Number(document.getElementById("customMockMinutes").value);
+    if (!raw) { status.textContent = "Published Google Sites view link paste karo."; return; }
+    if (!Number.isFinite(minutes) || minutes < 1 || minutes > 300) { status.textContent = "Enter a time between 1 and 300 minutes."; return; }
+    btn.disabled = true; btn.textContent = "⏳ Importing…"; status.textContent = "Published Google Site se questions read ho rahe hain…";
+    try {
+      const response = await fetch("/api/import-google-site", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: raw })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Google Site import failed.");
+      const questions = (data.questions || []).map((q, i) => {
+        const section = normalizeSection(q.section || q.subject);
+        return {
+          id: "site-" + Date.now() + "-" + i, part: section, section,
+          topic: String(q.topic || q.chapter || section), q: String(q.q || ""),
+          hi: "", options: q.options, ans: Number(q.ans),
+          note: String(q.note || "No explanation provided in the source page.")
+        };
+      }).filter(q => q.q && Array.isArray(q.options) && q.options.length === 4 && q.options.every(Boolean) && Number.isInteger(q.ans) && q.ans >= 0 && q.ans <= 3);
+      if (!questions.length) throw new Error("Page se valid MCQs extract nahi hue.");
+      activeQuestions = questions;
+      cfg.level = "Uploaded"; cfg.testType = "full"; cfg.qCount = questions.length; cfg.timeMin = minutes; cfg.timeMode = "total";
+      document.getElementById("rTitle").textContent = title;
+      document.getElementById("rSub").textContent = "Published Google Site • " + questions.length + " questions";
+      document.getElementById("rQ").textContent = questions.length;
+      document.getElementById("rT").textContent = minutes;
+      document.getElementById("rM").textContent = questions.length * 2;
+      document.getElementById("rPace").textContent = Math.round(minutes * 60 / questions.length) + " s";
+      document.getElementById("rSectionsNote").textContent = "Sections: " + [...new Set(questions.map(q => q.section))].join(" • ");
+      document.getElementById("readyCard").classList.remove("hidden");
+      document.getElementById("readyCard").scrollIntoView({ behavior: "smooth" });
+      status.textContent = "✓ " + questions.length + " questions imported. Start Mock to attempt; report will save in My Tests / Progress.";
+    } catch (err) {
+      status.textContent = "Could not import Google Site: " + (err.message || "Check published access and table format.");
+    } finally {
+      btn.disabled = false; btn.textContent = "Import Google Site →";
+    }
   }
 
   async function loadCustomMock() {
