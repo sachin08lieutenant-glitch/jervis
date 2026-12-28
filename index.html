@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sachin's Personal Space</title>
+  <title>JERVIS — Study & Progress OS</title>
   <style>
     :root {
       --primary: #5b3df5;
@@ -272,6 +272,30 @@
       .home-stat { min-height:98px; padding:15px; }
     }
 
+  
+    /* Unified JERVIS design system */
+    :root{--primary:#38d9f5;--primary-dark:#0891b2;--bg:#070d19;--card:#0d192b;--soft:#12243a;--text:#e6f4ff;--muted:#8da8bf;--border:#1d3a56;--green:#36d6a0;--red:#fb7185;--blue:#6288ff;--amber:#fbbf24}
+    body{background:radial-gradient(ellipse at 10% 0%,rgba(18,48,74,.72),transparent 35rem),radial-gradient(ellipse at 90% 5%,rgba(23,32,75,.6),transparent 32rem),var(--bg);color:var(--text)}
+    body.night{--primary:#38d9f5;--primary-dark:#0891b2;--bg:#070d19;--card:#0d192b;--soft:#12243a;--text:#e6f4ff;--muted:#8da8bf;--border:#1d3a56;--green:#36d6a0;background:radial-gradient(ellipse at 10% 0%,rgba(18,48,74,.72),transparent 35rem),radial-gradient(ellipse at 90% 5%,rgba(23,32,75,.6),transparent 32rem),var(--bg)}
+    .topbar{background:rgba(8,19,34,.9);border-color:var(--border);color:var(--text)}
+    .home-icon-btn,.icon-circle,.pill-btn{background:var(--soft);color:var(--text);border-color:var(--border)}
+    .home-icon-btn:hover,.home-icon-btn.active,.pill-btn:hover,.pill-btn.active{background:#087d9b;color:#fff;border-color:var(--primary)}
+    .brand-title{color:#e6f4ff}.brand-sub{color:var(--primary)}
+    .section-card,.builder-card,.home-stat,.kpi,.split-box,.sol-item,.hist-item{background:var(--card);border-color:var(--border);color:var(--text)}
+    .timer-card,.builder-head{background:linear-gradient(120deg,#0b1830 0%,#102d4b 48%,#253b83 100%);border:1px solid rgba(56,217,245,.3)}
+    .primary-btn{background:linear-gradient(100deg,#087d9b,#315ac7)}
+    .home-stat b,.kpi b,.timer-box{color:var(--primary)}
+    .opt-card,.part-tab,.opt-radio,.modal-box{background:var(--card);color:var(--text);border-color:var(--border)}
+    .opt-card.selected,.opt-radio.checked{background:rgba(56,217,245,.1);border-color:var(--primary)}
+    .inline-input,.modal-box input{background:var(--soft);color:var(--text);border-color:var(--border)}
+    .trend-box,.weak-panel,.palette-panel,.exam-subbar{background:var(--soft);border-color:var(--border)}
+    .p-btn{background:#315ac7}.p-btn.answered{background:#16845b}
+    .mark-badge{background:#123b31;color:#7df4d6}
+    .tag.weak{background:#48202b;color:#fda4af}.tag.strong{background:#123b31;color:#7df4d6}.tag.slow{background:#49371b;color:#fcd34d}
+    .exam-shell{background:var(--bg);color:var(--text)}
+    .section-card,.builder-card,.home-stat{box-shadow:0 12px 36px rgba(0,0,0,.2)}
+    a.pill-btn{text-decoration:none}
+
   </style>
 </head>
 <body>
@@ -284,16 +308,15 @@
         </svg>
       </button>
       <div>
-        <div class="brand-title">Sachin's Personal Space</div>
-        <div class="brand-sub" id="sheetStatusText">● Study Hub • Connecting Sheet...</div>
+        <div class="brand-title">JERVIS</div>
+        <div class="brand-sub" id="sheetStatusText">● STUDY & PROGRESS OS • Connecting Sheet...</div>
       </div>
     </div>
     <div class="nav-actions">
       <button class="pill-btn" id="syncBtn" onclick="syncSheetQuestions(true)">🔄 Sync</button>
       <button class="pill-btn" id="tabBuild" onclick="showView('build')">+ Mock Studio</button>
       <button class="pill-btn" id="tabHistory" onclick="showView('history')">My Tests (<span id="histCount">0</span>)</button>
-      <a class="pill-btn" href="study-planner.html" style="text-decoration:none;">✦ Study Planner</a>
-      <a class="pill-btn" href="growth-hub.html" style="text-decoration:none;">Growth Hub</a>
+      <a class="pill-btn" href="progress.html" style="text-decoration:none;">◫ Progress</a>
       <button class="icon-circle" id="nightBtn" title="Night Mode" onclick="toggleNight()">🌙</button>
       <button class="pill-btn" onclick="openSettings()">⚙ API</button>
     </div>
@@ -564,7 +587,7 @@
   const OTHER_TIME_PRESETS = [8, 10, 15, 25, 30];
 
   const state = JSON.parse(localStorage.getItem("sachin_space_v1") || JSON.stringify({
-    apiKey: "", userName: "Sachin", night: false,
+    apiKey: "", userName: "Sachin", night: true,
     history: [], studyLog: {}
   }));
 
