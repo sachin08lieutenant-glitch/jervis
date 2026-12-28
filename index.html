@@ -440,8 +440,9 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
       <div class="step-head"><div><div class="step-title">📥 Upload Mock Test</div><div class="muted">Use a Google Sheet to attempt the latest questions and save the report with your other mocks.</div></div><span class="muted">No AI generation</span></div>
       <label for="customMockTitle" class="muted">Mock name</label>
       <input id="customMockTitle" type="text" placeholder="e.g. Daily Current Affairs — 28 Dec" style="width:100%;padding:11px;margin:6px 0 12px;border:1px solid var(--border);border-radius:9px;background:var(--soft);color:var(--text);" />
-      <label for="customMockSheetUrl" class="muted">Google Sheet link (view access required)</label>
-      <input id="customMockSheetUrl" type="url" placeholder="Paste Google Sheets URL" style="width:100%;padding:11px;margin:6px 0 12px;border:1px solid var(--border);border-radius:9px;background:var(--soft);color:var(--text);" />
+      <label for="customMockSheetUrl" class="muted">Google link (Sheets, Sites, Docs, etc.)</label>
+      <input id="customMockSheetUrl" type="url" placeholder="Paste any Google link" style="width:100%;padding:11px;margin:6px 0 8px;border:1px solid var(--border);border-radius:9px;background:var(--soft);color:var(--text);" />
+      <button type="button" class="secondary-btn" style="width:100%;margin-bottom:12px;" onclick="openCustomMockSource()">↗ Open Google link</button>
       <div class="muted" style="line-height:1.6;margin-bottom:12px;">Required columns: <b>question, option_a, option_b, option_c, option_d, answer_index</b>. Optional: subject/section, topic/chapter, difficulty, question_hi, explanation. answer_index should be 0–3 (or A–D).</div>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><label class="muted">Time (minutes) <input id="customMockMinutes" type="number" min="1" max="300" value="60" style="width:85px;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--soft);color:var(--text);" /></label><button class="primary-btn" style="width:auto;flex:1;min-width:160px;" id="customMockLoadBtn" onclick="loadCustomMock()">Load & Prepare Mock →</button></div>
       <div id="customMockStatus" class="muted" role="status" style="margin-top:10px;"></div>
@@ -790,6 +791,17 @@ body[data-palette="peach"]{--primary:#bd806c;--primary-dark:#98624f;--accent:#bd
     if (!match) throw new Error("This does not look like a Google Sheets URL.");
     const gid = (raw.match(/[?&#]gid=(\d+)/) || [,"0"])[1];
     return "https://docs.google.com/spreadsheets/d/" + match[1] + "/export?format=csv&gid=" + gid;
+  }
+
+  function openCustomMockSource() {
+    const raw = document.getElementById("customMockSheetUrl").value.trim();
+    const status = document.getElementById("customMockStatus");
+    if (!raw) { status.textContent = "Pehle Google link paste karo."; return; }
+    let url;
+    try { url = new URL(raw); } catch (_) { status.textContent = "Valid full link paste karo (https:// se start)."; return; }
+    if (!["https:", "http:"].includes(url.protocol)) { status.textContent = "Only web links can be opened."; return; }
+    window.open(url.href, "_blank", "noopener,noreferrer");
+    status.textContent = "Link new tab mein open kar diya. Google Sites/Docs ko yahin se view kar sakte ho; mock import ke liye Google Sheets CSV-compatible format chahiye.";
   }
 
   async function loadCustomMock() {
